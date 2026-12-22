@@ -169,6 +169,9 @@ a.chip{text-decoration:none;display:inline-block}
 .cta-calc:hover{filter:brightness(1.08)}
 .cta-calc .cta-main{display:block;font-weight:700;font-size:15px}
 .cta-calc .cta-sub{display:block;font-size:12.5px;color:var(--cover-sub);margin-top:2px}
+.calc-next{background:var(--q-soft);border-radius:10px;padding:8px 12px;font-size:13.5px;margin:2px 0 12px}
+.memo-box{margin-top:8px}
+.memo-box textarea{width:100%;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--q-soft);color:var(--text);font:12.5px/1.55 var(--font);padding:10px 12px;resize:vertical}
 /* 체크리스트 */
 .msg{margin:10px 0;display:flex}
 .msg.me{justify-content:flex-end}
@@ -269,7 +272,7 @@ window.GUIDE = (() => {
           options: [['s1', '4천만원 이하'], ['s2', '4천만 ~ 5,500만원'], ['s3', '5,500만 ~ 7천만원'],
                     ['s4', '7천만 ~ 8천만원'], ['s5', '8천만원 넘어요']] },
         { id: 'work', label: '2026년 1월부터 12월까지 계속 근무했나요?',
-          help: '중간에 입사·이직·퇴사했다면 간소화 자료를 <b>근무한 달만</b> 골라서 내려받아야 해서 물어봐요.',
+          help: '중간에 입사·이직·퇴사했다면 간소화 자료를 <b>근무한 달만</b> 골라서 내려받아야 해서 물어봐요. 이직했다면 <b>전 회사 원천징수영수증</b>도 필요해요.',
           options: [['full', '네, 1년 내내 근무했어요'], ['mid', '중간에 입사했어요'], ['moved', '중간에 이직했어요(전 회사 있음)']] },
         { id: 'gender', label: '성별은요?', help: '부녀자 추가공제 판단에만 써요.',
           options: [['f', '여성'], ['m', '남성']] },
@@ -308,8 +311,8 @@ window.GUIDE = (() => {
           <li>🧑‍🎓 자녀가 <b>아르바이트(월급)</b>만 해요 → 1년 <b>500만원 이하</b>면 OK</li>
           <li>👷 <b>일용직</b>(일당) 소득만 있어요 → 금액과 상관없이 OK (따로 세금을 떼서 끝나는 소득)</li>
           <li>🏦 <b>예금 이자·배당</b>만 있어요 → 1년 <b>2,000만원 이하</b>면 OK</li>
-          <li>🏠 올해 <b>집이나 땅을 파셨어요</b> → 양도차익이 100만원을 넘으면 <b>올해는 공제 안 돼요</b></li>
-          <li>💼 올해 <b>퇴직금</b>을 받으셨어요 → 퇴직금이 100만원을 넘으면 <b>올해는 공제 안 돼요</b></li>
+          <li>🏠 올해 <b>집이나 땅을 파셨어요</b> → 양도소득금액이 100만원을 넘으면 <b>올해는 공제 안 돼요</b></li>
+          <li>💼 올해 <b>퇴직금</b>을 받으셨어요 → 퇴직소득금액이 100만원을 넘으면 <b>올해는 공제 안 돼요</b></li>
         </ul></details></div>`,
       questions: [
         { id: 'spouseInc', label: '배우자의 소득이 <b>100만원 이하</b>(근로소득만 있으면 총급여 <b>500만원 이하</b>)인가요?', when: a => a.married === 'y',
@@ -353,7 +356,7 @@ window.GUIDE = (() => {
           options: [['card', '💳 신용·체크카드, 현금영수증 사용'], ['medical', '🏥 병원비·약값·안경·산후조리원'],
                     ['eduSelf', '🎓 본인 교육비 (대학·대학원 등록금, 학자금대출 상환)'], ['eduKids', '🎒 자녀·배우자·형제 교육비 (어린이집~대학)'],
                     ['insurance', '🛡️ 보장성 보험료 (실손·자동차·생명보험 등)'], ['pension', '🏦 연금저축·IRP 납입'],
-                    ['hometown', '🏞️ 고향사랑기부금'], ['donation', '🤝 그 밖의 기부금 (종교단체·공익단체·정치자금)']] },
+                    ['hometown', '🏞️ 고향사랑기부금'], ['donation', '🤝 그 밖의 기부금 (종교단체·공익단체)'], ['politics', '🏛️ 정치자금 기부 (정당·후보자)']] },
       ],
     },
   ];
@@ -421,7 +424,8 @@ window.GUIDE = (() => {
         if (sal(a) === 2) return 'check'; // 4,147만원 경계가 4천~5,500 구간 안에 있음
         if (a.married === 'y') return 'yes';
         if (a.head !== 'y') return 'no';
-        return (a.parents === 'y' || a.siblings === 'y') ? 'yes' : 'check';
+        if (a.parents === 'y' || a.siblings === 'y') return 'yes';
+        return a.disabled === 'y' ? 'check' : 'no';
       },
       amount: () => '50만원 추가 소득공제',
       why: a => sal(a) >= 3 ? '종합소득금액 3,000만원(근로소득만 있으면 총급여 약 4,147만원)을 넘으면 받을 수 없어요.'
@@ -429,7 +433,8 @@ window.GUIDE = (() => {
         : a.married === 'y' ? '종합소득금액 3,000만원 이하(근로소득만 있으면 총급여 약 4,147만원 이하)인 기혼 여성은 **세대주 여부·배우자 소득과 상관없이** 받아요.'
         : a.head !== 'y' ? '배우자가 없는 여성은 **세대주**여야 하고 기본공제대상 부양가족이 있어야 받을 수 있어요. 세대원이면 받기 어려워요.'
         : (a.parents === 'y' || a.siblings === 'y') ? '종합소득금액 3,000만원 이하인 배우자 없는 여성으로, 기본공제대상 부양가족이 있는 세대주라서 받아요(부양가족과 따로 살아도 됨).'
-        : '배우자 없는 여성은 **세대주이면서 기본공제대상 부양가족**이 있어야 받아요. 장애인 부양가족·기초생활수급자·위탁아동 등이 있다면 받을 수 있어요.',
+        : a.disabled === 'y' ? '배우자 없는 여성은 **세대주이면서 기본공제대상 부양가족**이 있어야 받아요. 장애인 가족이 기본공제대상이면 받을 수 있어요.'
+        : '배우자 없는 여성은 **세대주이면서 기본공제대상 부양가족**이 있어야 받아요. 자녀·부모·형제 중 부양가족이 없으면 받을 수 없어요.',
       refs: [117] },
 
     // ---- 보험료·주택·그 밖의 소득공제 ----
@@ -450,7 +455,7 @@ window.GUIDE = (() => {
         : !noHome(a) ? '1.1.~12.31. 세대 구성원이 집을 한 채도 소유한 적이 없어야 해요. 연중에 샀다가 팔았어도 불가.'
         : a.head !== 'y' && a.married !== 'y' ? '12.31 현재 세대주(또는 세대주의 배우자)만 받을 수 있어요.'
         : a.head !== 'y' ? '세대주의 배우자만 가능해요(일반 세대원은 불가).'
-        : '총급여 7천만원 이하 무주택 세대주·그 배우자\n· 당첨 외 중도해지 시 납입액 불가\n· 내년 2월 말까지 무주택확인서 제출(1회)\n· **표준세액공제 13만원과 함께** 가능(특별소득공제·월세 택일 아님 · 기한 2026년)',
+        : '총급여 7천만원 이하 무주택 세대주·그 배우자\n· 당첨 외 중도해지 시 납입액 불가\n· 무주택확인서는 **2027년 2월 말까지** 저축기관에 제출(1회)\n· **표준세액공제 13만원과 함께** 가능(특별소득공제·월세 택일 아님)',
       docs: '주택청약종합저축 납입증명서(간소화 자료), 무주택확인서', refs: [140, 141] },
     { id: 'jeonse', type: 'income', group: '주택', name: '주택임차차입금(전세대출) 원리금상환액 공제', checklist: 'CTGRY_1523',
       judge: a => a.housing !== 'jeonseLoan' ? null : !noHome(a) ? 'no' : a.head === 'y' ? 'yes' : 'check',
@@ -508,10 +513,11 @@ window.GUIDE = (() => {
       next: '2027.1.1. 이후 혼인신고자는 대신 혼인지원금(1인 50만원·부부 100만원) 전환 예정(2026.12.22 발표, 하반기 지급)',
       docs: '혼인관계증명서', refs: [181] },
     { id: 'childTax', type: 'tax', group: '세액공제', name: '자녀세액공제',
-      judge: a => +a.kids8 > 0 ? 'yes' : null,
-      amount: a => { const n = +a.kids8; const v = n === 1 ? 25 : n === 2 ? 55 : 55 + 40 * (n - 2);
+      judge: a => +a.kids8 > 0 ? 'yes' : (+a.kids > 0 && a.kids8 === '0' ? 'no' : null),
+      amount: a => { const n = +a.kids8; if (!(n > 0)) return '9세 이상 자녀 없음 — 해당 없음'; const v = n === 1 ? 25 : n === 2 ? 55 : 55 + 40 * (n - 2);
         return `9세 이상 ${n}명${n >= 4 ? ' 이상' : ''} → ${won(v)}${n >= 4 ? ' 이상' : ''} 세액공제`; },
-      why: () => '1명 25만원 · 2명 55만원 · 3명부터 1명당 40만원(기본공제 받는 **9세 이상**, 2016.12.31. 이전 출생)\n**2026년부터 8세 → 9세** — 단, **2017년생은 제외**(2030년 귀속부터 대상 · 2027년 10세, 2028년 11세, 2029년 12세, 2030년부터 13세 이상)', refs: [182, 20] },
+      why: a => +a.kids8 > 0 ? '1명 25만원 · 2명 55만원 · 3명부터 1명당 40만원(기본공제 받는 **9세 이상**, 2016.12.31. 이전 출생)\n**2026년부터 8세 → 9세** — 단, **2017년생은 제외**(2030년 귀속부터 대상 · 2027년 10세, 2028년 11세, 2029년 12세, 2030년부터 13세 이상)'
+        : '**2017년생은 2026년 제외** — 아동수당을 받는 13세가 되는 **2030년 귀속부터** 대상(2016.12.31. 이전 출생만 해당).', refs: [182, 20] },
     { id: 'birth', type: 'tax', group: '세액공제', name: '출산·입양 세액공제',
       judge: a => +a.newborn > 0 ? 'yes' : null,
       amount: a => `${({ 1: '첫째 30만원', 2: '둘째 50만원', 3: '셋째 이상 70만원' })[a.newborn]} 세액공제`,
@@ -533,7 +539,7 @@ window.GUIDE = (() => {
       judge: a => has(a, 'medical') ? 'yes' : null,
       amount: () => '총급여 3% 초과분의 15% (난임 30%, 미숙아·선천성이상아 20%)',
       why: () => '총급여 3% 초과분의 15%(난임 30% · 미숙아 20%)\n· **나이·소득 기준 때문에 기본공제를 못 받는 가족(60세 미만 부모님 등)의 의료비도 공제**\n· 한도: 본인·65세↑·6세↓·장애인·중증질환자는 없음, 그 외 **1명당 연 700만원** · 안경 50만원 · 산후조리원 200만원(**총급여 제한 없음**)\n· **빼기**: 실손보험금, 사내근로복지기금 지원금, 공단 본인부담상한액 초과환급금',
-      docs: '의료비 영수증(간소화 자료), 안경·산후조리원은 영수증 별도', refs: [187, 191, 192, 193] },
+      docs: '의료비 영수증(간소화 자료), 안경(1인 50만원)·산후조리원(출산당 200만원)은 영수증 별도', refs: [187, 191, 192, 193] },
     { id: 'edu', type: 'tax', group: '특별세액공제', name: '교육비 세액공제', checklist: 'CTGRY_1527',
       judge: a => has(a, 'eduSelf') || has(a, 'eduKids') ? 'yes' : null,
       amount: () => '교육비의 15% (본인 전액 / 취학전·초중고 1명 300만원 / 대학생 900만원 한도)',
@@ -541,17 +547,22 @@ window.GUIDE = (() => {
         has(a, 'eduKids') ? '**2026년 ① 소득 요건 폐지** — 자녀 소득(100만원·총급여 500만원) 무관, 알바하는 대학생 등록금도 공제\n**② 예능·체육 확대** — **9세 미만 또는 초등학교 2학년 이하** 자녀의 예능학원·체육시설 **월 단위 교습비**(1주 1회↑, 교과 학원 제외) · 취학 전 아동도 포함\n한도: 교복 50만원(중·고) · 현장체험학습비 30만원(초·중·고) · 대학원생·부모님 제외 · 장학금·회사 학자금 제외' : '',
         has(a, 'eduSelf') && !has(a, 'eduKids') ? '장학금·회사 학자금(비과세)으로 낸 부분은 빼요.' : ''].filter(Boolean).join(' '),
       next: '2027.1.1. 이후로는 취학 전 아동 학원비를 예능학원만 공제.',
-      docs: '교육비납입증명서(간소화 자료), 교복·학원은 영수증 별도', refs: [187, 196, 198] },
+      docs: '교육비납입증명서(간소화 자료), 교복·학원·예체능 학원비는 영수증 별도', refs: [187, 196, 198] },
     { id: 'hometown', type: 'tax', group: '세액공제', name: '고향사랑기부금 세액공제',
       judge: a => has(a, 'hometown') ? 'yes' : null,
-      amount: () => '10만원 이하 100/110 · 10~20만원 **40%**(지방소득세 포함 44%) · 20만원 초과 15%(특별재난지역 30%) · 연 2,000만원 한도',
+      amount: () => '10만원 이하 100/110 · 10~20만원 **40%**(지방소득세 포함 44%) · 20만원 초과분 15%(특별재난지역 30%) · 연 2,000만원 한도',
       why: () => '**2026년부터 10~20만원 구간 40%** — 20만원 기부 시 약 14.4만원 환급(지방소득세 포함)\n**별도 세액공제**라 **표준세액공제 13만원과 함께** 가능 · 본인 기부분만, 일반 기부금과 중복 불가',
       docs: '기부금영수증(간소화 자료)', refs: [205, 206] },
     { id: 'donation', type: 'tax', group: '특별세액공제', name: '기부금 세액공제',
       judge: a => has(a, 'donation') ? 'yes' : null,
-      amount: () => '15% (1천만원 초과분 30%), 정치자금은 10만원까지 100/110',
-      why: () => '한도: 종교단체 근로소득금액 10% · 공익단체 30% · 국가·지자체 전액\n· 기본공제 가족(나이 무관) 기부금 합산 · 정치자금·고향사랑·우리사주는 본인만\n· **표준세액공제(13만원)와 택일** — 13만원 미만이면 표준세액공제 유리',
+      amount: () => '15% (1천만원 초과분 30%)',
+      why: () => '한도: 종교단체 근로소득금액 10% · 공익단체 30% · 국가·지자체 전액\n· 기본공제 가족(나이 무관) 기부금 합산 · 고향사랑·우리사주는 본인만\n· **표준세액공제(13만원)와 택일** — 13만원 미만이면 표준세액공제 유리',
       docs: '기부금영수증, 기부금명세서', refs: [187, 205, 206] },
+    { id: 'politics', type: 'tax', group: '세액공제', name: '정치자금 기부금 세액공제',
+      judge: a => has(a, 'politics') ? 'yes' : null,
+      amount: () => '10만원까지 100/110 · 10만원 초과분 15%(지방소득세 포함 16.5%)',
+      why: () => '정치자금은 따로 공제해요\n· **표준세액공제 13만원과 함께** 가능(일반 기부금·월세와 달리 택일 아님)\n· 본인 기부분만 · 10만원 초과분은 15%(지방소득세 포함 16.5%)',
+      docs: '정치자금 기부금 영수증(중앙선거관리위원회)', refs: [187, 205, 206] },
     { id: 'rent', type: 'tax', group: '세액공제', name: '월세 세액공제', checklist: 'CTGRY_1524',
       judge: a => a.housing !== 'rent' ? null : (sal(a) > 4 || !noHome(a)) ? 'no' : a.head === 'y' ? 'yes' : 'check',
       amount: a => `월세(연 1,000만원 한도)의 ${sal(a) <= 2 ? '17%' : '15%'} → 최대 ${sal(a) <= 2 ? '170' : '150'}만원 세액공제 (지방소득세 포함 ${sal(a) <= 2 ? '187' : '165'}만원)`,
@@ -559,7 +570,7 @@ window.GUIDE = (() => {
         : !noHome(a) ? '12월 31일 현재 무주택 세대여야 받을 수 있어요(연중에 집을 샀어도 연말 기준).'
         : `${a.head !== 'y' ? '세대주가 주택 공제(월세·전세대출·주담대·청약)를 안 받았다면 세대원도 받아요\n' : ''}**대상** 12.31 무주택 · 총급여 8,000만원 이하 · 국민주택규모(85㎡, 수도권 외 읍·면 100㎡) 이하 또는 기준시가 4억원 이하(주거용 오피스텔·고시원 포함)${a.kids === '3' ? ' · **자녀 3명 이상이면 100㎡ 이하도 가능**' : ''}\n· 전입신고·실제 거주, 계약 명의 본인 또는 기본공제대상자\n· **2026년부터** 주말부부 등 다른 시·군·구 배우자도 각자 공제(합산 1,000만원, 배우자 주소 직계존비속·형제자매도 무주택)\n· 총급여 5,500만원 이하라도 종합소득금액 4,500만원 초과면 15%\n**⚠️ 겹침 주의** ① 표준세액공제(13만원)와 택일 — 작으면 표준세액공제가 유리 ② 공제 받은 월세액은 **신용카드·현금영수증 소득공제에서 제외** ③ **국가·지자체 월세 지원금**은 차감`,
       next: '2027.1.1. 이후 지급분부터 한도 1,400만원, 청년(15~34세)은 소득과 관계없이 17% 적용(2029.12.31.까지).',
-      docs: '주민등록등본, 임대차계약서 사본, 월세 이체내역(주말부부는 배우자 주소지 서류)', refs: [220, 221] },
+      docs: '주민등록등본, 임대차계약서 사본, 월세 계좌이체 내역(주말부부는 배우자 주소지 서류)', refs: [220, 221] },
   ];
 
   // ---------- 항목별 쉬운 설명: 💰얼마 줄어드나 / 자동 적용 여부 / '확인 필요'일 때 확인할 것 ----------
@@ -587,7 +598,7 @@ window.GUIDE = (() => {
                 hint: a => a.sme === 'u' ? '회사 담당자에게 우리 회사 업종이 감면 대상인지, 입사 당시 내 나이가 요건에 맞는지'
                                         : '회사에 감면신청서를 냈는지 (안 냈으면 지금 내면 돼요)' },
     marriage: { save: () => saveTax(50) },
-    childTax: { save: a => { const n = +a.kids8; return saveTax(n === 1 ? 25 : n === 2 ? 55 : 55 + 40 * (n - 2)); } },
+    childTax: { save: a => { const n = +a.kids8; return n > 0 ? saveTax(n === 1 ? 25 : n === 2 ? 55 : 55 + 40 * (n - 2)) : '9세 이상 자녀 없음'; } },
     birth:    { save: a => saveTax({ 1: 30, 2: 50, 3: 70 }[a.newborn] || 30) },
     pension:  { save: a => '1년 600만원 넣으면 ' + saveTax(600 * (sal(a) <= 2 ? 0.15 : 0.12)) },
     insurance:{ save: () => '1년 100만원 냈다면 ' + saveTax(12) },
@@ -595,8 +606,9 @@ window.GUIDE = (() => {
     edu:      { save: () => '교육비 300만원이면 ' + saveTax(45) },
     hometown: { save: () => '10만원 기부 → 10만원, 20만원 기부 → 세금 약 14.4만원(지방소득세 포함) 돌려받아요' },
     donation: { save: () => '100만원 기부했다면 ' + saveTax(15) },
+    politics: { save: () => '10만원 기부 → 10만원, 100만원 기부 → 약 24.9만원(지방소득세 포함)' },
     rent:     { save: a => '월세 50만원(1년 600만원)이면 ' + saveTax(600 * (sal(a) <= 2 ? 0.17 : 0.15)),
-                hint: () => '세대주(가족)의 주택 공제 여부 · 월세 지원금 차감 · 같은 월세의 카드 공제 중복 여부' },
+                hint: () => '세대주(가족)의 주택 공제 여부 · 계약서 명의 · 월세 지원금 차감 · 같은 월세의 카드 공제 중복 여부' },
   };
   ITEMS.forEach(it => Object.assign(it, EXTRA[it.id] || {}));
 
@@ -618,7 +630,7 @@ window.GUIDE = (() => {
       m.push('<b>장학금이나 회사 학자금</b>으로 낸 교육비는 빼야 해요. 자녀의 대학원 교육비는 공제 안 돼요.');
     if (a.siblings === 'y' && has('card'))
       m.push('<b>형제자매 명의 카드</b> 사용액은 기본공제를 받아도 카드 공제에 넣을 수 없어요.');
-    if (a.housing === 'rent' || a.housing === 'jeonseLoan')
+    if ((a.housing === 'rent' || a.housing === 'jeonseLoan') && !noHome(a))
       m.push('<b>집이 있는데</b> 월세·전세대출 공제를 받으면 안 돼요 (배우자 명의 집도 포함).');
     if (a.housing === 'rent')
       m.push('<b>월세액 세액공제는 표준세액공제(13만원)·신용카드 소득공제와 택일</b> — 같은 월세를 카드·현금영수증 공제에 넣었으면 빼고, 국가·지자체 월세 지원금은 월세액에서 차감해요.');
@@ -630,13 +642,20 @@ window.GUIDE = (() => {
   // ---------- 용어 사전 (화면에서 점선 밑줄 → 누르면 설명) ----------
   const GLOSSARY = {
     '총급여': '1년 동안 받은 급여에서 식대 등 비과세 수당을 뺀 금액이에요. 원천징수영수증에 나와요.',
+    '근로소득': '회사에 다니며 월급·상여금으로 번 소득이에요. 알바 일당(일용소득)과 구분해요.',
+    '근로소득금액': '총급여에서 근로소득공제(일한 대가로 인정해 주는 비용)를 뺀 금액이에요.',
+    '과세표준': '세금을 매기는 기준 금액이에요. 소득에서 소득공제를 뺀 금액이에요.',
+    '결정세액': '1년 치 세금을 다 계산해 최종적으로 정해진 세금이에요.',
+    '차감징수세액': '이미 뗀 세금과 결정세액의 차이예요. −면 환급, +면 더 낼 세금이에요.',
+    '원천징수': '회사가 월급 줄 때 미리 떼어 대신 내는 세금이에요.',
+    '지방소득세': '소득세에 붙는 지방세로 소득세의 10%예요.',
     '소득금액': '번 돈에서 경비(근로소득은 근로소득공제)를 뺀 금액이에요. 부양가족 기준 100만원이 이 금액이에요.',
     '세대주': '주민등록등본 맨 위에 이름이 있는 사람이에요. 혼자 살면 본인이 세대주예요.',
     '세대원': '주민등록등본에 세대주와 함께 올라가 있는 가족이에요.',
     '무주택': '12월 31일 기준으로 나와 같은 등본의 가족(배우자 포함)이 집을 한 채도 갖고 있지 않은 상태예요.',
     '기본공제': '나와 부양가족 1명당 150만원씩 세금 매기는 금액을 줄여 주는 공제예요.',
     '추가공제': '기본공제 받는 가족이 70세 이상·장애인이거나, 한부모·부녀자면 더 얹어 주는 공제예요.',
-    '소득공제': '세금을 매기는 기준 금액을 줄여 줘요. 실제로 줄어드는 세금은 공제액 × 내 세율(6~35%)이에요.',
+    '소득공제': '세금을 매기는 기준 금액(과세표준)을 줄여 줘요. 실제로 줄어드는 세금은 공제액 × 내 세율(6~35%)이에요.',
     '세액공제': '계산된 세금에서 바로 빼 줘요. 25만원 세액공제면 세금이 25만원 줄어요(지방소득세까지 하면 약 27.5만원).',
     '세액감면': '내야 할 세금의 일정 비율(예: 90%)을 깎아 주는 거예요.',
     '직계존속': '부모님, 조부모님(배우자 쪽 포함)이에요.',
@@ -648,15 +667,89 @@ window.GUIDE = (() => {
     '비과세': '세금을 안 매기는 급여예요. 식대 월 20만원, 자가운전보조금, 6세 이하 자녀 보육수당(2026년부터 자녀 1인당 월 20만원), 출산지원금 등이 있어요.',
     '국민주택규모': '전용면적 85㎡(약 25평) 이하 주택이에요. 수도권 밖 읍·면은 100㎡ 이하예요.',
     '기준시가': '나라에서 정한 집값(공시가격)이에요. 부동산공시가격알리미에서 확인할 수 있어요.',
-    '표준세액공제': '특별소득공제(건강·고용보험료, 전세대출·주담대 이자)·특별세액공제(보험료·의료비·교육비·기부금)·월세 공제를 하나도 신청하지 않으면 주는 13만원 공제예요. 고향사랑기부금·청약저축·연금계좌 공제와는 함께 받아요.',
+    '표준세액공제': '특별소득공제(건강·고용보험료, 전세대출·주담대 이자)·특별세액공제(보험료·의료비·교육비·종교·공익 기부금)·월세 공제를 하나도 신청하지 않으면 주는 13만원 공제예요. 고향사랑·정치자금·청약저축·연금계좌 공제와는 함께 받아요.',
   };
 
   // 표준세액공제: 특별소득공제·특별세액공제·월세액 세액공제를 신청하지 않았을 때 (소득세법 §59의4⑨1호)
   const STANDARD = { id: 'standard', type: 'tax', group: '세액공제', name: '표준세액공제', auto: true,
     save: () => saveTax(13),
     amount: () => '13만원 세액공제 (지방소득세 포함 14.3만원)',
-    why: () => '**연 13만원** — 아래 셋 다 신청 안 하면: ① 특별세액공제(보험·의료비·교육비·기부금) ② 특별소득공제(건강·고용보험료, 전세대출·주담대) ③ 월세\n**택일** — 회사가 유리한 쪽 자동 적용 · 합계 13만원 미만이면 표준세액공제 유리\n**함께 가능** — 국민연금, 연금계좌·자녀·근로소득세액공제, 신용카드·주택청약, 고향사랑·정치자금·우리사주조합 기부금',
+    why: () => '**연 13만원** — 아래 셋 다 신청 안 하면: ① 특별세액공제(보험·의료비·교육비·종교·공익 기부금) ② 특별소득공제(건강·고용보험료, 전세대출·주담대) ③ 월세\n**택일** — 회사가 유리한 쪽 자동 적용 · 합계 13만원 미만이면 표준세액공제 유리\n**함께 가능** — 국민연금, 연금계좌·자녀·근로소득세액공제, 신용카드·주택청약, 고향사랑·정치자금·우리사주조합 기부금',
     refs: [188] };
+
+  // ---------- 간소화에 없는 자료(내 상황별) + 세무사·담당자 전달 메모 ----------
+  function extraDocs(a) {
+    const adultDeps = a.married === 'y' && a.spouseInc !== 'n' || a.parents === 'y' || a.siblings === 'y';
+    const hasKids = +a.kids > 0;
+    const has = k => (a.spend || []).includes(k);
+    return [
+      a.work === 'moved' && ['🏢', '전 회사 근로소득 원천징수영수증', '중간에 이직했을 때 (필수)', '전 회사 담당자 또는 홈택스 → 나의 홈택스 → 지급명세서(원천징수 내역) 조회'],
+      a.housing === 'rent' && ['🏠', '임대차계약서 사본 + 주민등록등본 + 월세 계좌이체 내역', '월세 세액공제 (계약서 주소 = 등본 주소)', '내 계약서 / 정부24 / 은행 앱 계좌이체 내역'],
+      a.married === 'y' && a.spouseInc !== 'n' && ['💑', '배우자 소득 증빙(원천징수영수증 등)', '배우자 기본공제 소득 기준 확인용', '배우자 회사 / 홈택스'],
+      (adultDeps || hasKids) && ['👨‍👩‍👧', '가족관계증명서', '주민등록등본에 없는 가족을 공제받을 때', '대법원 전자가족관계등록시스템 또는 정부24'],
+      a.marriedThisYear === 'y' && ['💍', '혼인관계증명서', '2026년 혼인신고 — 혼인세액공제', '대법원 전자가족관계등록시스템 또는 정부24'],
+      a.disabled === 'y' && ['♿', '장애인증명서 · 장애인등록증 사본', '장애인 추가공제', '병원(장애인증명서) / 주민센터'],
+      has('medical') && ['👓', '안경·콘택트렌즈 영수증', '간소화에 안 나올 때 (1명 50만원 한도)', '안경점 (시력보정용·사용자 이름 표시)'],
+      has('medical') && ['🤱', '산후조리원 영수증', '출산 1회당 200만원 한도 (총급여 제한 없음)', '산후조리원'],
+      has('medical') && ['🏥', '난임시술비 의료비 영수증', '난임시술비가 있을 때 (간소화에 따로 구분 안 됨)', '진료받은 병원'],
+      has('eduKids') && ['📚', '학원비 영수증 (취학전·초중고)', '학교 밖 학원은 간소화에 안 나와요', '학원'],
+      has('eduKids') && ['🎨', '예능·체육 학원비 영수증', '9세 미만 또는 초2 이하 자녀 (2026년 확대·월단위·주 1회↑)', '학원 (교과 학원 제외)'],
+      has('eduKids') && ['👕', '교복·체육복 구입 영수증', '간소화에 안 나올 때 (중·고생 1명 50만원 한도)', '교복 판매점'],
+      (has('eduKids') || has('eduSelf')) && ['🌏', '국외 교육비 납입증명서', '해외 학교 교육비 (간소화 미제공)', '해당 학교'],
+      (has('donation') || has('hometown')) && ['🙏', '기부금영수증', '간소화에 안 나오는 기부금 (종교단체 등)', '기부한 단체'],
+      has('politics') && ['🏛️', '정치자금 기부금 영수증', '정치자금 기부 (본인 명의)', '중앙선거관리위원회 정치자금 기부 사이트'],
+      (a.housing === 'jeonseLoan' || a.housing === 'ownLoan') && ['📑', '등기사항증명서 · 대출계약서', '주택자금 공제 요건 확인용 (등기일·차입일)', '정부24 / 대출 은행'],
+      a.sme && a.sme !== 'n' && a.smeApplied !== 'y' && ['📄', '중소기업 취업자 소득세 감면신청서 (+ 군 복무 청년은 병적증명서)', '감면을 아직 신청 안 했을 때', '회사 담당자 (서식) / 홈택스 서식'],
+    ].filter(Boolean);
+  }
+  function extraDocsHtml(rows) {
+    if (!rows.length) return '내 상황에서는 간소화 PDF만으로 대부분 충분해요. 🎉';
+    return '<div class="dtable">' + rows.map(([ic, what, when, where]) =>
+      `<div class="drow"><div class="dic">${ic}</div><div><div class="dwhat">${what}</div><div class="dwhen">${when}</div><div class="dwhere">📍 ${where}</div></div></div>`).join('') + '</div>';
+  }
+
+  // 세무사·회사 담당자에게 꼭 말해야 하는 사실 + 복사용 전달 메모
+  function handoff(a) {
+    const has = k => (a.spend || []).includes(k);
+    const facts = [];
+    if (a.work === 'moved') facts.push('이직(전 회사 있음) — 전 회사 원천징수영수증을 함께 냅니다.');
+    if (a.work === 'mid') facts.push('중도 입사 — 간소화 자료는 근무한 달만 내려받았습니다.');
+    if (a.married === 'y' && a.spouseInc === 'n' && +a.kids > 0) facts.push('맞벌이 — 자녀는 한 명만 공제받습니다(부부 중복 공제 아님).');
+    if (a.married === 'y' && a.spouseInc === 'u') facts.push('배우자 소득이 기준(100만원/총급여 500만원) 이하인지 확인 중입니다.');
+    if (a.parents === 'y') facts.push('부모님 공제는 형제자매 중 한 명만 받습니다.');
+    if (has('medical')) facts.push('실손보험금·본인부담상한액 환급금·사내복지기금 지원금은 의료비에서 뺐습니다.');
+    if (a.housing === 'rent') facts.push('월세 지원금(지자체)을 받았다면 월세에서 차감합니다. 월세는 카드 공제에 넣지 않았습니다.');
+    if (a.sme === 'y') facts.push(a.smeApplied === 'y' ? '중소기업 취업자 소득세 감면을 신청했습니다.'
+      : a.smeApplied === 'u' ? '중소기업 취업자 소득세 감면 신청 여부를 잘 모르겠습니다(회사 확인 필요).'
+      : '중소기업 취업자 소득세 감면 대상 — 아직 신청서를 안 냈습니다.');
+    if (a.sme === 'u') facts.push('중소기업 취업자 소득세 감면 대상인지 잘 모르겠습니다.');
+    if (a.siblings === 'y' && has('card')) facts.push('형제자매 카드 사용액은 빼고 냈습니다.');
+    if (a.disabled === 'y') facts.push('장애인증명서(또는 장애인등록증 사본)를 첨부했습니다.');
+    if (a.marriedThisYear === 'y') facts.push('2026년 혼인신고 — 혼인관계증명서를 첨부했습니다.');
+    if (a.housing === 'jeonseLoan' || a.housing === 'ownLoan') facts.push('주택자금 공제 서류(대출증명서·등기사항증명서)를 첨부했습니다.');
+    if (+a.kids > 0 && a.kids8 === '0') facts.push('자녀가 있지만 2017년생 등으로 자녀세액공제는 2026년 대상이 아닙니다.');
+    if (!facts.length) facts.push('기본공제·표준세액공제 외에 따로 말할 특이사항은 없습니다.');
+
+    const res = evaluate(a);
+    const todo = res.filter(r => !r.auto && r.status !== 'no');
+    const yes = todo.filter(r => r.status === 'yes').map(r => r.name);
+    const chk = todo.filter(r => r.status === 'check').map(r => r.name);
+    const auto = res.filter(r => r.auto).map(r => r.name);
+    const docs = extraDocs(a).map(r => r[1]);
+    const lines = [];
+    lines.push('[2026년 귀속 연말정산 전달 메모]');
+    lines.push('상황: ' + profileText(a));
+    lines.push('받을 수 있음: ' + (yes.length ? yes.join(', ') : '없음'));
+    lines.push('확인 필요: ' + (chk.length ? chk.join(', ') : '없음'));
+    lines.push('자동 적용: ' + (auto.length ? auto.join(', ') : '없음'));
+    lines.push('꼭 말할 것:');
+    facts.forEach(f => lines.push(' - ' + f));
+    lines.push('챙길 서류:');
+    if (docs.length) docs.forEach(d => lines.push(' - ' + d));
+    else lines.push(' - 홈택스 연말정산간소화 PDF만 있으면 돼요');
+    lines.push('※ 앱의 예상 결과예요. 실제 공제는 증빙서류·세부 요건에 따라 달라질 수 있어요.');
+    return { facts, memo: lines.join('\n') };
+  }
 
   // ---------- 처음 하는 사람을 위한 준비 순서 ----------
   // 근거: 책자 부록 375~382쪽(PDF 393~400), 국세청 「간소화, 일괄제공 Q&A」, 「근로자를 위한 신고안내」 리플릿
@@ -709,33 +802,26 @@ window.GUIDE = (() => {
       when: 'PDF로 부족한 것', title: '간소화에 없는 자료 따로 챙기기',
       body: [
         '간소화 PDF에 <b>안 나오는 것</b>만 따로 받으면 돼요. 내 상황에 맞는 것만 골라 보여 드려요.',
-        (() => {
-          const has = k => (a.spend || []).includes(k);
-          const rows = [
-            // [아이콘, 자료, 언제 필요, 어디서 받나]
-            a.work === 'moved' && ['🏢', '전 회사 근로소득 원천징수영수증', '중간에 이직했을 때 (필수)', '전 회사 담당자 또는 홈택스 → 나의 홈택스 → 지급명세서(원천징수 내역) 조회'],
-            a.housing === 'rent' && ['🏠', '임대차계약서 사본 + 주민등록등본 + 월세 이체내역', '월세 세액공제', '내 계약서 / 정부24 / 은행 앱 이체내역'],
-            (adultDeps || hasKids) && ['👨‍👩‍👧', '가족관계증명서', '주민등록등본에 없는 가족을 공제받을 때', '대법원 전자가족관계등록시스템 또는 정부24'],
-            a.disabled === 'y' && ['♿', '장애인증명서 · 장애인등록증 사본', '장애인 추가공제', '병원(장애인증명서) / 주민센터'],
-            has('medical') && ['👓', '안경·콘택트렌즈 영수증', '간소화에 안 나올 때 (1명 50만원 한도)', '안경점 (시력보정용·사용자 이름 표시)'],
-            has('medical') && ['🏥', '난임시술비 의료비 영수증', '난임시술비가 있을 때 (간소화에 따로 구분 안 됨)', '진료받은 병원'],
-            has('eduKids') && ['👕', '교복·체육복 구입 영수증', '간소화에 안 나올 때 (중·고생 1명 50만원 한도)', '교복 판매점'],
-            (has('eduKids') || has('eduSelf')) && ['🌏', '국외 교육비 납입증명서', '해외 학교 교육비 (간소화 미제공)', '해당 학교'],
-            (has('donation') || has('hometown')) && ['🙏', '기부금영수증', '간소화에 안 나오는 기부금 (종교단체 등)', '기부한 단체'],
-            a.sme && a.sme !== 'n' && a.smeApplied !== 'y' && ['📄', '중소기업 취업자 소득세 감면신청서', '감면을 아직 신청 안 했을 때', '회사 담당자 (서식) / 홈택스 서식'],
-          ].filter(Boolean);
-          if (!rows.length) return '내 상황에서는 간소화 PDF만으로 대부분 충분해요. 🎉';
-          return '<div class="dtable">' + rows.map(([ic, what, when, where]) =>
-            `<div class="drow"><div class="dic">${ic}</div><div><div class="dwhat">${what}</div><div class="dwhen">${when}</div><div class="dwhere">📍 ${where}</div></div></div>`).join('') + '</div>';
-        })(),
+        extraDocsHtml(extraDocs(a)),
         '<small>1월 20일 이후에도 간소화에 조회되지 않는 자료는 영수증 발급기관에서 직접 받아 회사에 내면 돼요.</small>',
       ], refs: [393, 400] });
+    const HD = handoff(a);
+    list.push({
+      id: 'handoff',
+      when: '자료를 넘기기 전에 · 세무사·회사 담당자에게',
+      title: '꼭 말할 사실 · 전달 메모 복사',
+      body: [
+        ...HD.facts.map(f => `☝️ ${esc(f)}`),
+        `<div class="memo-box"><textarea id="memoText" readonly rows="11" aria-label="세무사·회사 담당자에게 전달할 메모">${esc(HD.memo)}</textarea><div class="chips"><button class="btn" id="memoCopy" type="button">📋 전달 메모 복사</button><span class="legend" id="memoCopied" role="status"></span></div></div>`,
+      ],
+    });
     list.push({
       when: '회사가 정한 날까지 (보통 1~2월)', title: '회사에 제출하기',
       body: [
         '<b>소득·세액공제신고서</b> + 간소화 PDF + 추가 서류를 회사에 내요. 홈택스 <b>「편리한 연말정산」</b>을 쓰면 신고서가 자동으로 작성되고 온라인 제출도 돼요(회사가 이 방식을 쓸 때).',
         '<b>아무것도 안 내면</b> 본인 기본공제와 표준세액공제(13만원)만 적용돼요.',
         '맞벌이 부부라면 누가 자녀·부모를 공제받을지 미리 정하세요. 같은 가족을 둘 다 공제받으면 나중에 가산세가 붙어요.',
+        a.work === 'moved' ? '<b>이직</b>했다면 전 회사 원천징수영수증도 함께 내요(없으면 지급명세서로 확인).' : '',
       ], refs: [393] });
     list.push({
       when: '나중에라도', title: '빠뜨렸다면 돌려받는 방법',
@@ -770,7 +856,7 @@ window.GUIDE = (() => {
     return parts.filter(Boolean).join(' / ');
   }
 
-  return { STEPS, evaluate, profileText, prep, mistakes, GLOSSARY };
+  return { STEPS, evaluate, profileText, prep, mistakes, GLOSSARY, handoff, extraDocs };
 })();
 
 </script>
@@ -948,6 +1034,7 @@ function renderGuide(){
       <div class="card intro">
       <h2>내가 받을 수 있는 공제, 3분이면 찾아요</h2>
       <p>2026년 귀속 연말정산(2027년 1~2월 회사 제출)에서 받을 수 있는 <b>소득공제·세액공제</b>를 내 상황에 맞게 골라 드려요. 2026년에 바뀐 내용(자녀세액공제 9세·2017년생 제외, 카드 한도 상향, 월세 주말부부·다자녀 확대, 교육비 확대, 고향사랑 공제율 인상 등)을 반영했어요.</p>
+      <p style="font-size:13px">💬 점선 밑줄 친 말(예: <span class="term" tabindex="0" role="button">총급여</span>)을 누르면 한 줄 풀이가 떠요.</p>
       <div class="steps-pick">${[['👤', '나에 대해', '급여 · 근무기간 · 결혼 · 세대주 · 집'], ['👨‍👩‍👧', '가족', '배우자 · 자녀 · 부모님 · 형제자매'],
         ['🏠', '집', '월세 · 전세 · 내 집 · 청약통장'], ['🧾', '지출·저축', '카드 · 병원비 · 교육비 · 보험 · 연금 · 기부']]
         .map(([ic, t, d], i) => `<button class="pick" data-go="${i}" ${i > 0 ? 'disabled' : ''}><span class="ic">${ic}</span>
@@ -1004,7 +1091,7 @@ const TERM_RE = new RegExp(TERMS.join('|'), 'g');
 function addTerms(root){
   const seen = new Set();
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
-    n.parentElement.closest('button, a, .term, .opt, .chip, .st, .tag, mark, svg') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    n.parentElement.closest('button, a, .term, .opt, .chip, .st, .tag, mark, svg, textarea, pre') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
   for (const node of nodes) {
     const block = node.parentElement.closest('.q, .item, .explain, .card, .rule') || root;
@@ -1080,23 +1167,25 @@ function renderResults(){
         <div class="s chk"><b>${cnt('check')}</b>확인 필요</div>
         <div class="s"><b>${auto.length}</b>자동 적용</div></div>
       <div class="legend">${esc(G.profileText(ans))}</div>
-      <div class="explain"><b>💡 두 가지만 알면 돼요</b><br>
-        <b>소득공제</b> = 세금을 매기는 금액을 줄여 줘요 → 실제로 줄어드는 세금은 공제액의 6~35%<br>
+      <div class="explain"><b>💡 세 가지만 알면 돼요</b><br>
+        <b>소득공제</b> = 세금을 매기는 기준 금액(과세표준)을 줄여 줘요 → 실제로 줄어드는 세금은 공제액의 6~35%<br>
         <b>세액공제</b> = 계산된 세금에서 바로 빼 줘요 → 공제액만큼 그대로 줄어요<br>
+        <b>환급액</b> = 미리 낸 세금(원천징수) − 결정세액. 차감징수세액이 −면 돌려받고, +면 더 내요<br>
         <span class="legend">💰 금액은 지방소득세까지 포함한 대략적인 예상이에요. 낸 세금보다 많이 돌려받을 수는 없어요.</span></div>
       <a class="cta-calc" href="https://tax-tools.vercel.app/yearend" target="_blank" rel="noopener">
         <span class="cta-main">실제 예상 환급액 계산해 보기 → 연말정산 모의계산기</span>
-        <span class="cta-sub">원천징수영수증·간소화 PDF를 넣으면 자동으로 채워져요 (PDF 자동 입력 지원)</span>
+        <span class="cta-sub">위에서 찾은 공제 항목을 그대로 넣어 보세요 · 원천징수영수증·간소화 PDF를 넣으면 자동으로 채워져요 (PDF 자동 입력 지원)</span>
       </a>
       <div class="legend" style="margin-top:6px">⏭ 카드에 <b>2027년 귀속 예정</b>이라고 표시한 내용(월세 1,400만원·청년 17%, 기본공제 소득기준 300만원, 출산·입양 세액공제 폐지, 혼인지원금 전환 등)은 <b>이번 연말정산에는 적용되지 않아요</b>.</div>
-      <div class="chips"><button class="chip" id="toPrep">🗂 처음이라면: 준비 순서 보기 ↓</button>${warns.length ? '<button class="chip warnchip" id="toWarn">⚠️ 조심할 것 보기 ↓</button>' : ''}</div>
+      <div class="chips"><button class="chip" id="toPrep">🗂 처음이라면: 준비 순서 보기 ↓</button><button class="chip" id="toMemo">📋 세무사·회사 전달 메모 ↓</button>${warns.length ? '<button class="chip warnchip" id="toWarn">⚠️ 조심할 것 보기 ↓</button>' : ''}</div>
       ${section('g-todo', '📝 내가 챙길 것', '서류를 내거나 신고서에 적어야 받아요', todo)}
+      ${todo.length ? `<div class="calc-next">🧮 챙길 항목을 확인했으면 → <a href="https://tax-tools.vercel.app/yearend" target="_blank" rel="noopener"><b>연말정산 모의계산기</b></a>에서 <b>내 예상 환급액</b>을 계산해 보세요 <span class="legend">(원천징수영수증·간소화 PDF 자동 입력)</span></div>` : ''}
       ${section('g-auto', '✅ 자동으로 적용돼요', '따로 신경 안 써도 돼요', auto)}
       ${warns.length ? `<div class="res-group" id="warn"><h3>⚠️ 이건 조심하세요<span class="legend">자주 하는 실수예요. 나중에 가산세가 붙을 수 있어요</span></h3>
         <div class="warnbox"><ul>${warns.map(w => `<li>${w}</li>`).join('')}</ul></div></div>` : ''}
       ${section('g-no', '❌ 이번엔 받기 어려워요', '요건이 안 맞는 항목', nope)}
       <div class="res-group" id="prep"><h3><span class="tag prep">준비 순서</span><span class="legend">처음 하는 분은 이 순서대로 하면 돼요</span></h3>
-        ${G.prep(ans).map((p, i) => `<details class="item prep-item"${i === 0 ? ' open' : ''}>
+        ${G.prep(ans).map((p, i) => `<details class="item prep-item"${p.id ? ` id="${p.id}"` : ''}${i === 0 ? ' open' : ''}>
           <summary><span class="num">${i + 1}</span><span><div class="nm">${p.title}</div><div class="amt">${p.when}</div></span><span class="chev">▶</span></summary>
           <div class="body">${p.video ? videoCard(p.video) : ''}<ul>${p.body.filter(Boolean).map(x => `<li>${x}</li>`).join('')}</ul>
           ${p.refs ? `<div class="chips"><button class="chip" data-act="page" data-p="${p.refs[0]}">📖 책자 원문 (책자 ${p.refs[0] - 18}쪽)</button></div><div class="booknote">📚 참고 원문 발췌는 2025년 귀속 국세청 안내서 기준이며, 질문·요건 안내는 2026년 귀속 현행 세법을 반영했습니다.</div>` : ''}</div></details>`).join('')}
@@ -1106,6 +1195,16 @@ function renderResults(){
     </div>`;
   const first = $('#guide').querySelector('.g-todo .item'); if (first) first.open = true;
   $('#toPrep').onclick = () => $('#prep').scrollIntoView({behavior: 'smooth'});
+  $('#toMemo').onclick = () => { const d = $('#handoff'); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth'}); } };
+  const hd = $('#handoff');
+  if (hd) hd.addEventListener('toggle', () => { const t = $('#memoText'); if (t && hd.open) { t.style.height = 'auto'; t.style.height = Math.min(680, Math.max(120, t.scrollHeight + 4)) + 'px'; } });
+  const mc = $('#memoCopy');
+  if (mc) mc.onclick = async () => { const t = $('#memoText'), msg = $('#memoCopied');
+    let ok = false;
+    try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) {}
+    if (!ok) { try { t.focus(); t.select(); ok = document.execCommand('copy'); } catch (e) {} }
+    msg.textContent = ok ? '복사됐어요 ✓' : '안 되면 메모를 길게 눌러 전체 선택해 복사해 주세요';
+  };
   if ($('#toWarn')) $('#toWarn').onclick = () => $('#warn').scrollIntoView({behavior: 'smooth'});
   addTerms($('#guide'));
   $('#gEdit').onclick = () => goStep(0);

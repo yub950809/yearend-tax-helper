@@ -63,6 +63,7 @@ a{color:var(--accent)}
 a.chip{text-decoration:none;display:inline-block}
 /* 쉬운 설명 요소 */
 .save{font-size:14px;font-weight:700;color:var(--ok);margin-top:2px}
+.smenote{font-size:12px;font-weight:600;color:#b45309}
 .hint{font-size:13px;color:var(--chk);background:var(--chk-soft);border-radius:6px;padding:4px 8px;margin-top:6px}
 .explain{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin:10px 0 4px;font-size:14px;line-height:1.7}
 .res-group h3 .legend{font-weight:400}
@@ -198,6 +199,7 @@ a.chip{text-decoration:none;display:inline-block}
 .pen-in{width:80px;padding:4px 6px;font-size:15px;border:1px solid #cbd5e1;border-radius:6px;background:#fffbe6}
 .pen-out{margin-top:6px;line-height:1.6}.pen-out .ok{color:var(--ok)}.pen-out .bad{color:var(--no)}
 .pen-note{font-size:12px;color:var(--muted)}
+.pen-only{font-weight:700;color:var(--accent)}
 .concl{background:#fff8e1;border:2px solid #f5c542;border-radius:14px;padding:14px 14px 10px;margin-bottom:14px}
 .concl-h{font-size:18px;font-weight:800;margin-bottom:8px}.concl-h .legend{display:block;font-weight:400;margin-top:2px}
 .concl-list{list-style:none;margin:0;padding:0;counter-reset:c}
@@ -215,6 +217,7 @@ a.chip{text-decoration:none;display:inline-block}
 .pdfsheet th{background:#f1f5fb;font-size:12px}.pdfsheet td.ck{width:22px;font-size:16px;text-align:center}.pdfsheet td.wh{width:34%;font-size:12.5px;color:#333}
 .pdfsheet .sub{font-size:12.5px;color:#444;margin-top:2px}.pdfsheet ul{margin:4px 0;padding-left:20px}
 .pdfsheet .yes{margin-top:14px;padding:8px 10px;background:#eef8f0;border-radius:6px;font-size:12.5px}
+.pdfsheet .sme-warn{margin:0 0 10px;padding:8px 10px;background:#fff4e5;border:1px solid #f5c542;border-radius:6px;font-size:12.5px;color:#8a4b00}
 .pdfsheet .foot{margin-top:10px;font-size:11px;color:#666}
 .concl-foot{font-size:13px;margin-top:6px;padding-top:8px;border-top:1px dashed #e8d18a;line-height:1.6}
 .save-note{margin:8px 0 2px;padding:9px 11px;border-radius:8px;background:#f0f7ff;font-size:13.5px;line-height:1.6}
@@ -338,10 +341,10 @@ dialog pre{white-space:pre-wrap;font:inherit;font-size:13.5px;padding:12px 16px;
  */
 window.GUIDE = (() => {
   // ---------- 질문 ----------
-  // 연금 계산 도우미 (연금소득공제: 소득세법 제47조의2) — 공적연금 전액을 과세대상으로 본 보수적 계산
-  const PEN_HELP = '<div class="pen"><b>🧮 연금만 받으세요?</b> 한 달 연금액을 넣어 보세요 '
+  // 연금 계산 도우미 (연금소득공제: 소득세법 제47조의2) — 공적연금 전용. 사적연금(연금저축·퇴직연금·IRP)은 연 1,500만원 이하면 분리과세 선택 가능(제14조③9호)해 여기서 계산하지 않음
+  const PEN_HELP = '<div class="pen"><b>🧮 연금만 받으세요?</b> <b class="pen-only">(국민·공무원·군인연금 등 공적연금 전용)</b> 한 달 공적연금액을 넣어 보세요 '
     + '<input class="pen-in" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 43" data-pen> 만원/월'
-    + '<div class="pen-out" aria-live="polite">국민연금·공무원연금 같은 공적연금은 월 <b>43만원</b>(1년 516만원)까지면 기준 이하예요.</div></div>';
+    + '<div class="pen-out" aria-live="polite">국민연금·공무원연금 같은 공적연금은 월 <b>43만원</b>(1년 516만원)까지면 기준 이하예요. <b>연금저축·퇴직연금(사적연금)은 여기에 넣지 마세요.</b></div></div>';
   const STEPS = [
     {
       title: '나에 대해', desc: '<b>2026년 12월 31일</b> 기준으로 답해 주세요. (2027년 1~2월에 하는 연말정산)',
@@ -419,8 +422,8 @@ window.GUIDE = (() => {
           help: '같은 주소에서 생계를 같이해야 해요(취학·요양 등 일시퇴거는 인정). 소득도 <b>100만원 이하</b>(근로소득만 있으면 총급여 <b>500만원 이하</b>)여야 해요. 20세 이하 또는 60세 이상만 기본공제 대상이고, 장애인은 나이 무관해요.',
           options: [['y', '20세 이하(2006.1.1. 이후) 또는 60세 이상(1966.12.31. 이전)이에요'], ['mid', '같이 살지만 21~59세예요'], ['n', '없어요']] },
         { id: 'disabled', label: '본인이나 부양가족 중 장애인(등록 장애인·중증환자)이 있나요?',
-          help: '장애인복지법상 등록 장애인, 국가유공 상이자, 항시 치료가 필요한 중증환자(의료기관 장애인증명서) 등. 장애인은 나이 제한이 없어요.',
-          options: [['y', '네'], ['n', '없어요']] },
+          help: '장애인복지법상 등록 장애인, 국가유공 상이자, 항시 치료가 필요한 중증환자(의료기관 장애인증명서) 등.<br><b>본인</b>이 장애인이면 소득·나이 요건 없이 200만원 추가공제를 받아요.<br><b>가족</b>이 장애인이면 기본공제 대상(장애인은 나이 제한 없음, 소득 100만원 이하·근로소득만 있으면 총급여 500만원 이하)일 때 1명당 200만원을 받아요.',
+          options: [['n', '없어요'], ['self', '본인이 해당돼요'], ['fam', '가족이 해당돼요'], ['both', '본인과 가족 모두 해당돼요']] },
       ],
     },
     {
@@ -460,6 +463,19 @@ window.GUIDE = (() => {
   const parentBase = a => a.parents === 'y' && a.parentsInc !== 'n'; // 60세 이상 + 소득 기준 통과(확인 중 포함)
   const depParent = a => a.parents === 'y' && a.parentsInc === 'y';  // 기본공제 확정
   const adultDep = a => (a.married === 'y' && a.spouseInc !== 'n') || parentBase(a) || a.siblings === 'y';
+  // 장애인 추가공제(소득세법 §51①2호): 본인(self)은 소득·나이 요건 없이 200만원, 가족(fam)은 기본공제대상일 때 1명당 200만원
+  // 'y'는 예전 답 호환용(본인/가족 구분 없이 '네')
+  const disSelf = a => a.disabled === 'self' || a.disabled === 'both' || a.disabled === 'y';
+  const disFam  = a => a.disabled === 'fam'  || a.disabled === 'both' || a.disabled === 'y';
+  const disAny  = a => disSelf(a) || disFam(a);
+  const disFamOk = a => {   // 장애인 가족이 기본공제대상으로 확정인지 (장애인은 나이 요건 없음, 소득 100만원 이하·근로만 총급여 500만원 이하)
+    const noFamily = a.married !== 'y' && !(+a.kids > 0) && a.parents === 'n' && a.siblings === 'n';
+    const okDep = (a.married === 'y' && a.spouseInc === 'y') || +a.kids > 0
+      || (a.parents === 'y' && a.parentsInc === 'y') || a.siblings === 'y';
+    const unsure = (a.married === 'y' && a.spouseInc !== 'y') || a.parents === 'under60'
+      || (a.parents === 'y' && a.parentsInc !== 'y') || a.siblings === 'mid';
+    return !noFamily && okDep && !unsure;
+  };
   // 2026년 귀속 신용카드 기본공제 한도 (자녀 수별 상향)
   const cardLimit = a => { const k = Math.min(+a.kids || 0, 2); return sal(a) <= 3 ? [300, 350, 400][k] : [250, 275, 300][k]; };
 
@@ -494,9 +510,9 @@ window.GUIDE = (() => {
       why: () => '**20세 이하** · 소득 **100만원 이하**(근로소득만 있으면 총급여 **500만원 이하**)면 따로 살아도 받아요. 맞벌이 부부는 한 명만.',
       docs: '가족관계증명서(주민등록등본에 없을 때)', refs: [114, 115] },
     { id: 'parents', type: 'income', group: '인적공제', name: '부모님(직계존속) 기본공제', checklist: 'CTGRY_1515',
-      judge: a => a.parents === 'under60' ? (a.disabled === 'y' ? 'check' : 'no') : a.parents !== 'y' ? null : a.parentsInc === 'y' ? 'yes' : a.parentsInc === 'n' ? 'no' : 'check',
+      judge: a => a.parents === 'under60' ? (disFam(a) ? 'check' : 'no') : a.parents !== 'y' ? null : a.parentsInc === 'y' ? 'yes' : a.parentsInc === 'n' ? 'no' : 'check',
       amount: () => '1명당 150만원 소득공제',
-      why: a => a.parents === 'under60' ? (a.disabled === 'y'
+      why: a => a.parents === 'under60' ? (disFam(a)
           ? '장애인 부모님은 **나이 요건 없이** 소득 100만원(근로만 500만원) 이하이면 기본공제 150만원 + 장애인 추가공제 200만원을 받아요. 병원비(의료비)는 나이·소득과 무관하게 공제돼요.'
           : '만 60세 이상(1966.12.31. 이전 출생)부터 기본공제를 받을 수 있어요. 다만 **장애인은 나이 요건이 없고**(소득 기준 충족 시 기본공제+장애인 추가공제 가능), 병원비(의료비)는 나이·소득과 무관하게 공제돼요.')
         : a.parentsInc === 'n' ? '부모님 소득이 기준(소득금액 **100만원**, 근로소득만 있으면 총급여 **500만원**)을 넘으면 기본공제를 받을 수 없어요. 다만 병원비(의료비)는 소득 기준과 상관없이 공제돼요.'
@@ -504,8 +520,8 @@ window.GUIDE = (() => {
         : '**60세 이상**(1966.12.31. 이전 출생) · 소득 **100만원 이하**(근로소득만 있으면 총급여 **500만원 이하**) · 따로 살아도 실제로 부양하면 돼요. 형제자매와 중복 공제하면 가산세.',
       docs: '가족관계증명서, 따로 사시면 부양 사실 확인', refs: [115, 116] },
     { id: 'siblings', type: 'income', group: '인적공제', name: '형제자매 기본공제', checklist: 'CTGRY_1517',
-      judge: a => a.siblings === 'y' ? 'yes' : a.siblings === 'mid' ? (a.disabled === 'y' ? 'check' : 'no') : null, amount: () => '1명당 150만원 소득공제',
-      why: a => a.siblings === 'mid' ? (a.disabled === 'y'
+      judge: a => a.siblings === 'y' ? 'yes' : a.siblings === 'mid' ? (disFam(a) ? 'check' : 'no') : null, amount: () => '1명당 150만원 소득공제',
+      why: a => a.siblings === 'mid' ? (disFam(a)
           ? '장애인 형제자매는 나이 요건이 없어요 — 소득 100만원 이하로 기본공제대상인지 확인해 보세요.'
           : '20세 이하 또는 60세 이상만 기본공제 가능해요. 장애인인 경우엔 나이 무관해요.')
         : '**20세 이하** 또는 **60세 이상** · 소득 **100만원 이하**(근로소득만 있으면 총급여 **500만원 이하**) · 같은 주소에서 생계를 같이해야 해요. 형제자매 카드 사용액은 공제 안 돼요.',
@@ -516,19 +532,27 @@ window.GUIDE = (() => {
       why: () => '기본공제 받는 가족 중 70세 이상(1956.12.31. 이전 출생)이면 추가로 받아요. 부모님뿐 아니라 **본인·배우자·형제자매**가 70세 이상이어도 1명당 100만원이에요.', refs: [117] },
     { id: 'disabled', type: 'income', group: '추가공제', name: '장애인 추가공제', checklist: 'CTGRY_1518',
       judge: a => {
-        if (a.disabled !== 'y') return null;
-        // 본인이 장애인이면 바로 대상. 가족이면 기본공제대상(장애인은 나이 요건 면제, 소득 100만원 이하)일 때만 1명당 200만원
-        const noFamily = a.married !== 'y' && !(+a.kids > 0) && a.parents === 'n' && a.siblings === 'n';
-        const okDep = (a.married === 'y' && a.spouseInc === 'y') || +a.kids > 0
-          || (a.parents === 'y' && a.parentsInc === 'y') || a.siblings === 'y';
-        // 기본공제가 안 되거나 불확실한 가족이 있으면, 그 가족이 장애인일 수 있으니 '확인 필요'
-        const unsure = (a.married === 'y' && a.spouseInc !== 'y') || a.parents === 'under60'
-          || (a.parents === 'y' && a.parentsInc !== 'y') || a.siblings === 'mid';
-        if (noFamily) return 'yes';
-        return okDep && !unsure ? 'yes' : 'check';
+        if (!disAny(a)) return null;
+        if (a.disabled === 'y') { // 예전 답 호환(본인/가족 구분 없이 '네'): 가족이 없으면 본인으로 보고, 있으면 가족 기본공제 여부로 판단
+          const noFamily = a.married !== 'y' && !(+a.kids > 0) && a.parents === 'n' && a.siblings === 'n';
+          if (noFamily) return 'yes';
+          return disFamOk(a) ? 'yes' : 'check';
+        }
+        // 본인이 장애인이면 소득·나이 요건 없이 본인분 200만원 확정 — 가족 소득과 무관
+        if (disSelf(a)) return 'yes';
+        // 가족만 장애인(fam): 기본공제대상(장애인은 나이 요건 면제, 소득 100만원 이하)일 때 1명당 200만원
+        return disFamOk(a) ? 'yes' : 'check';
       },
-      amount: () => '본인 또는 기본공제대상 가족 1명당 200만원 추가 소득공제',
-      why: () => '본인이 장애인이거나 **기본공제대상 가족**(장애인은 나이 요건 없음, 소득 **100만원 이하** — 근로소득만 있으면 총급여 **500만원 이하**)이 장애인이면 1명당 200만원을 받아요. 소득 기준을 넘어 기본공제를 못 받는 가족은 장애인 추가공제도 받을 수 없어요.',
+      amount: a => a.disabled === 'y' ? '본인 또는 기본공제대상 가족 1명당 200만원 추가 소득공제'
+        : disSelf(a) && disFam(a) ? '본인 200만원 + 기본공제대상 가족 1명당 200만원 추가 소득공제'
+        : disSelf(a) ? '본인 200만원 추가 소득공제'
+        : '기본공제대상 가족 1명당 200만원 추가 소득공제',
+      why: a => {
+        const selfPart = '본인이 장애인이면 소득·나이 요건 없이 **본인분 200만원**을 받아요.';
+        const famPart = '**기본공제대상 가족**(장애인은 나이 요건 없음, 소득 **100만원 이하** — 근로소득만 있으면 총급여 **500만원 이하**)이 장애인이면 1명당 200만원을 받아요. 소득 기준을 넘어 기본공제를 못 받는 가족은 장애인 추가공제도 받을 수 없어요.';
+        return disSelf(a) && disFam(a) ? selfPart + ' 가족 중 장애인이 있으면, ' + famPart
+          : disSelf(a) ? selfPart : famPart;
+      },
       docs: '장애인증명서 또는 장애인등록증 사본, 국가유공자증 등', refs: [117, 118] },
     { id: 'single', type: 'income', group: '추가공제', name: '한부모 추가공제', checklist: 'CTGRY_1520',
       judge: a => a.married === 'n' && +a.kids > 0 ? 'yes' : null, amount: () => '100만원 추가 소득공제',
@@ -542,7 +566,7 @@ window.GUIDE = (() => {
         if (a.married === 'y') return 'yes';
         if (a.head !== 'y') return 'no';
         if (depParent(a) || a.siblings === 'y') return 'yes';
-        return (a.disabled === 'y' || parentBase(a)) ? 'check' : 'no';
+        return (disFam(a) || parentBase(a)) ? 'check' : 'no';
       },
       amount: () => '50만원 추가 소득공제',
       why: a => sal(a) >= 3 ? '종합소득금액 3,000만원(근로소득만 있으면 총급여 약 4,147만원)을 넘으면 받을 수 없어요.'
@@ -550,7 +574,7 @@ window.GUIDE = (() => {
         : a.married === 'y' ? '종합소득금액 3,000만원 이하(근로소득만 있으면 총급여 약 4,147만원 이하)인 기혼 여성은 **세대주 여부·배우자 소득과 상관없이** 받아요.'
         : a.head !== 'y' ? '배우자가 없는 여성은 **세대주**여야 하고 기본공제대상 부양가족이 있어야 받을 수 있어요. 세대원이면 받기 어려워요.'
         : (depParent(a) || a.siblings === 'y') ? '종합소득금액 3,000만원 이하인 배우자 없는 여성으로, 기본공제대상 부양가족이 있는 세대주라서 받아요(부양가족과 따로 살아도 됨).'
-        : a.disabled === 'y' ? '배우자 없는 여성은 **세대주이면서 기본공제대상 부양가족**이 있어야 받아요. 장애인 가족이 **소득 기준(100만원·근로만 총급여 500만원)을 충족해** 기본공제대상이 되면 받을 수 있어요.'
+        : disFam(a) ? '배우자 없는 여성은 **세대주이면서 기본공제대상 부양가족**이 있어야 받아요. 장애인 가족이 **소득 기준(100만원·근로만 총급여 500만원)을 충족해** 기본공제대상이 되면 받을 수 있어요.'
         : parentBase(a) ? '배우자 없는 여성은 **세대주이면서 기본공제대상 부양가족**이 있어야 받아요. 부모님이 기본공제 대상(소득 기준 충족)인지 확인되면 받을 수 있어요.'
         : '배우자 없는 여성은 **세대주이면서 기본공제대상 부양가족**이 있어야 받아요. 자녀·60세 이상(소득 기준 충족) 부모·형제 중 부양가족이 없으면 받을 수 없어요.',
       refs: [117] },
@@ -707,8 +731,17 @@ window.GUIDE = (() => {
                 hint: () => '장애인 형제자매 — 같은 주소에서 생계를 같이하고 소득 100만원(근로만 총급여 500만원) 이하인지 확인' },
     elder:    { save: a => '1명당 ' + saveIncome(a, 100),
                 hint: () => '부모님이 기본공제 대상(60세 이상·소득 기준 충족)인지 먼저 확인' },
-    disabled: { save: a => '1명당 ' + saveIncome(a, 200),
-                hint: () => '본인인가요, 아니면 기본공제 대상 가족인가요? (가족은 나이 요건 없이 소득 100만원 이하일 때만 1명당 200만원)' },
+    disabled: { save: a => {
+                  if (a.disabled === 'y') return '1명당 ' + saveIncome(a, 200);
+                  if (disSelf(a) && disFam(a)) {
+                    return disFamOk(a) ? '본인 200만원 + 가족 1명당 200만원 → 200만원당 ' + saveIncome(a, 200)
+                      : '본인 200만원 → ' + saveIncome(a, 200) + ' · 가족분 200만원은 가족 소득 기준 확인 필요';
+                  }
+                  return disSelf(a) ? '본인 200만원 → ' + saveIncome(a, 200) : '1명당 ' + saveIncome(a, 200);
+                },
+                hint: a => a.parents === 'under60'
+                  ? '가족 중 장애인이 기본공제 대상인지 확인 — 60세 미만 부모님이어도 장애인이면 나이 요건이 없어요. 소득 100만원(근로만 총급여 500만원) 이하인지 확인'
+                  : '가족 중 장애인이 기본공제 대상인지 확인 — 장애인은 나이 요건이 없어요. 소득 100만원(근로만 총급여 500만원) 이하인지 확인' },
     single:   { save: a => saveIncome(a, 100) },
     woman:    { save: a => saveIncome(a, 50),
                 hint: a => a.married === 'y'
@@ -748,12 +781,12 @@ window.GUIDE = (() => {
       m.push('<b>맞벌이 부부가 같은 자녀를 둘 다 공제</b>하면 안 돼요. 자녀는 한 사람만 공제받고, 그 자녀의 의료비·교육비·카드도 그 사람이 받아요.');
     if (parentBase(a))
       m.push('<b>형제자매끼리 부모님을 중복 공제</b>하면 안 돼요. 받을 사람 한 명만 정하세요. 부모님이 올해 집을 팔았거나 퇴직금을 받으셨으면 소득 기준 초과 가능.');
-    if (a.parents === 'under60' && a.disabled === 'y')
+    if (a.parents === 'under60' && disFam(a))
       m.push('<b>60세 미만 장애인 부모님</b>은 나이 요건 없이, 소득 기준(100만원·근로만 500만원)을 충족하면 기본공제 150만원 + 장애인 추가공제 200만원을 받을 수 있어요. 소득 기준을 넘으면 병원비(의료비)만 공제돼요.');
     else if (a.parents === 'under60')
       m.push('<b>60세 미만 부모님</b>은 나이 요건이 안 돼 기본공제 대상이 아니에요. 기본공제로 넣으면 나중에 가산세가 붙을 수 있어요. (장애인은 나이 요건 없음 — 소득 기준 충족 시 기본공제+추가공제 가능, 병원비(의료비)는 나이·소득 무관 공제)');
     if (a.parents === 'y' && a.parentsInc === 'n')
-      m.push('소득 기준을 넘은 부모님은 기본공제 대상이 아니에요. 부모님의 카드·보장성보험료·기부금도 못 받고, <b>병원비(의료비)</b>만 공제돼요.' + (a.disabled === 'y' ? ' 장애인이어도 소득 기준을 넘으면 장애인 추가공제는 받을 수 없어요(본인은 예외).' : ''));
+      m.push('소득 기준을 넘은 부모님은 기본공제 대상이 아니에요. 부모님의 카드·보장성보험료·기부금도 못 받고, <b>병원비(의료비)</b>만 공제돼요.' + (disFam(a) ? ' 장애인이어도 소득 기준을 넘으면 장애인 추가공제는 받을 수 없어요(본인은 예외).' : ''));
     if (a.siblings === 'mid')
       m.push('<b>21~59세 형제자매</b>는 나이 요건이 안 돼 기본공제 대상이 아니에요. (장애인은 나이 요건 없음 — 소득 기준 충족 시 기본공제 가능)');
     if (a.married === 'y' || +a.kids > 0 || parentBase(a))
@@ -829,7 +862,7 @@ window.GUIDE = (() => {
       a.married === 'y' && a.spouseInc === 'u' && ['💑', '배우자 소득 증빙(원천징수영수증 등)', '배우자 기본공제 소득 기준 확인용', '배우자 회사 / 홈택스'],
       (adultDeps || hasKids) && ['👨‍👩‍👧', '가족관계증명서', '주민등록등본에 없는 가족을 공제받을 때', '대법원 전자가족관계등록시스템 또는 정부24'],
       a.marriedThisYear === 'y' && ['💍', '혼인관계증명서', '2026년 혼인신고 — 혼인세액공제', '대법원 전자가족관계등록시스템 또는 정부24'],
-      a.disabled === 'y' && ['♿', '장애인증명서 · 장애인등록증 사본', '장애인 추가공제', '병원(장애인증명서) / 주민센터'],
+      disAny(a) && ['♿', '장애인증명서 · 장애인등록증 사본', '장애인 추가공제', '병원(장애인증명서) / 주민센터'],
       has('medical') && ['👓', '안경·콘택트렌즈 영수증 (해당 시)', '간소화에 안 나올 때 (1명 50만원 한도)', '안경점 (시력보정용·사용자 이름 표시)'],
       has('medical') && nb > 0 && ['🤱', '산후조리원 영수증', '출산 1회당 200만원 한도 (총급여 제한 없음)', '산후조리원'],
       has('medical') && ['🏥', '난임시술비 의료비 영수증 (해당 시)', '난임시술을 받은 경우 (간소화에 따로 구분 안 됨)', '진료받은 병원'],
@@ -862,12 +895,12 @@ window.GUIDE = (() => {
     if (a.married === 'y' && a.spouseInc === 'n' && +a.kids > 0) facts.push('맞벌이 — 자녀는 한 명만 공제받습니다(부부 중복 공제 아님).');
     if (a.married === 'y' && a.spouseInc === 'u') facts.push('배우자 소득이 기준(100만원/총급여 500만원) 이하인지 확인 중입니다.');
     if (parentBase(a)) facts.push('부모님 공제는 형제자매가 있으면 그중 한 명만 받습니다.');
-    if (a.parents === 'under60') facts.push(a.disabled === 'y'
+    if (a.parents === 'under60') facts.push(disFam(a)
       ? '부모님이 60세 미만 장애인이시면 나이 요건 없이 소득 기준(100만원·총급여 500만원) 충족 시 기본공제 150만원 + 장애인 추가공제 200만원이 가능하고, 병원비(의료비)는 나이·소득과 무관하게 공제됩니다.'
       : '부모님은 60세 미만이라 기본공제 대상이 아니지만(장애인은 나이 요건 없음 — 소득 기준 충족 시 기본공제+추가공제 가능), 병원비(의료비)는 나이·소득과 무관하게 공제됩니다.');
     if (a.parents === 'y' && a.parentsInc === 'n') facts.push('부모님 소득이 기준을 넘어 기본공제에서 제외했습니다(병원비·의료비는 공제 가능).');
     if (a.parents === 'y' && a.parentsInc === 'u') facts.push('부모님 소득이 기본공제 기준(100만원/총급여 500만원) 이하인지 확인 중입니다.');
-    if (a.siblings === 'mid') facts.push(a.disabled === 'y'
+    if (a.siblings === 'mid') facts.push(disFam(a)
       ? '형제자매는 21~59세라 나이 요건이 안 되지만, 장애인 형제자매는 나이 요건이 없어 소득 기준 충족 시 기본공제 대상입니다.'
       : '형제자매는 21~59세라 기본공제 대상이 아닙니다(장애인은 나이 요건 없음).');
     if (has('medical')) facts.push('실손보험금·본인부담상한액 환급금·사내복지기금 지원금은 의료비에서 뺐습니다.');
@@ -877,7 +910,10 @@ window.GUIDE = (() => {
       : '중소기업 취업자 소득세 감면 대상 — 아직 신청서를 안 냈습니다.');
     if (a.sme === 'u') facts.push('중소기업 취업자 소득세 감면 대상인지 잘 모르겠습니다.');
     if (a.siblings === 'y' && has('card')) facts.push('형제자매 카드 사용액은 빼고 냈습니다.');
-    if (a.disabled === 'y') facts.push('장애인증명서(또는 장애인등록증 사본)를 첨부했습니다.');
+    if (disAny(a)) facts.push(a.disabled === 'y' ? '장애인증명서(또는 장애인등록증 사본)를 첨부했습니다.' :
+      disSelf(a) && disFam(a) ? '본인과 가족 중 장애인이 있어 장애인증명서(또는 장애인등록증 사본)를 첨부했습니다.' + (disFamOk(a) ? '' : ' (가족분 장애인 추가공제는 가족 소득 기준 확인 필요)')
+      : disSelf(a) ? '본인이 장애인이라 장애인증명서(또는 장애인등록증 사본)를 첨부했습니다.'
+      : '기본공제대상 가족 중 장애인이 있어 장애인증명서(또는 장애인등록증 사본)를 첨부했습니다.');
     if (a.marriedThisYear === 'y') facts.push('2026년 혼인신고 — 혼인관계증명서를 첨부했습니다.');
     if (a.housing === 'jeonseLoan') facts.push('전세대출 공제 서류(주택자금상환등증명서·임대차계약서·주민등록등본·계좌이체 내역)를 첨부했습니다.');
     if (a.housing === 'ownLoan') facts.push('주담대 공제 서류(등기사항증명서·대출계약서)를 첨부했습니다.');
@@ -1027,7 +1063,10 @@ window.GUIDE = (() => {
     if (a.parents === 'y') { const t = PCHIP.parentsInc[a.parentsInc]; if (t) out.push(t); }
     const sib = PCHIP.siblings[a.siblings]; if (sib) out.push(sib);
     const hs = PCHIP.housing[a.housing]; if (hs) out.push(hs);
-    if (a.disabled === 'y') out.push('장애인 있음');
+    if (a.disabled === 'self') out.push('본인 장애인');
+    else if (a.disabled === 'fam') out.push('가족 중 장애인');
+    else if (a.disabled === 'both') out.push('본인·가족 장애인');
+    else if (a.disabled === 'y') out.push('장애인 있음');
     if (a.sme === 'y') out.push('중소기업 취업자');
     if (a.marriedThisYear === 'y') out.push('2026년 혼인신고');
     (a.spend || []).forEach(k => { if (PCHIP_SPEND[k]) out.push(PCHIP_SPEND[k]); });
@@ -1219,7 +1258,7 @@ function renderGuide(){
         .map(([ic, t, d], i) => `<button class="pick" data-go="${i}" ${i > 0 ? 'disabled' : ''}><span class="ic">${ic}</span>
           <span><b>${i + 1}. ${t}</b><small>${d}</small></span><span class="chev">${i === 0 ? '시작 ▶' : ''}</span></button>`).join('')}</div>
       <p>버튼만 누르면 돼요. 정확한 금액을 몰라도 괜찮아요. 결과에서 항목마다 <b>요건 · 준비서류 · 책자 근거</b>와 <b>준비 순서</b>를 보여 드려요.</p>
-      <p>👉 실제 <b>예상 환급액</b>까지 계산하려면 <a href="https://tax-tools.vercel.app/yearend" target="_blank" rel="noopener"><b>연말정산 모의계산기</b></a>를 써 보세요. 간소화 PDF를 넣으면 카드·보험·연금 칸이 자동으로 채워지고, 총급여와 이미 낸 소득세는 원천징수영수증을 보고 넣으면 돼요.</p>
+      <p>👉 실제 <b>예상 환급액</b>까지 계산하려면 <a href="https://tax-tools.vercel.app/yearend" target="_blank" rel="noopener"><b>연말정산 모의계산기</b></a>를 써 보세요. <b>원천징수영수증 PDF와 간소화 PDF를 함께 넣으면</b> 총급여(㉑)·이미 낸 소득세(73)·카드·보험·연금 칸이 자동으로 채워져요. 글자가 없는 스캔 PDF만 직접 입력하면 돼요.</p>
       <div class="nav"><span></span><button class="btn" id="gStart">시작하기</button></div></div>`;
     $('#gStart').onclick = () => goStep(0);
     root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goStep(+b.dataset.go));
@@ -1318,11 +1357,11 @@ document.addEventListener('input', e => {
   if (!e.target.matches?.('input[data-pen]')) return;
   const out = e.target.closest('.pen').querySelector('.pen-out');
   const m = parseFloat(e.target.value);
-  if (!(m >= 0)) { out.innerHTML = '국민연금·공무원연금 같은 공적연금은 월 <b>43만원</b>(1년 516만원)까지면 기준 이하예요.'; return; }
+  if (!(m >= 0)) { out.innerHTML = '국민연금·공무원연금 같은 공적연금은 월 <b>43만원</b>(1년 516만원)까지면 기준 이하예요. <b>연금저축·퇴직연금(사적연금)은 여기에 넣지 마세요.</b>'; return; }
   const r = penCalc(m), f = v => Math.round(v * 10) / 10;
   out.innerHTML = `1년 ${f(r.y)}만원 − 연금소득공제 ${f(r.d)}만원 = 소득금액 <b>${f(r.inc)}만원</b> → `
-    + (r.inc <= 100 ? '<b class="ok">100만원 이하라 기준을 충족해요 ✔</b>' : '<b class="bad">100만원을 넘어 이번 연말정산에서는 공제가 안 돼요 ✘</b> (2027년분부터 기준이 300만원으로 올라요)')
-    + '<br><span class="pen-note">다른 소득(일·임대 등)이 있으면 합쳐서 봐요. 국민연금은 2002년 이후 낸 부분만 세서 실제로는 더 적을 수 있어요 — 국민연금공단 「연금소득 원천징수영수증」의 과세 연금액으로 확인하세요. 개인연금(연금저축)은 1년 1,500만원 이하면 세지 않을 수 있어요.</span>';
+    + (r.inc <= 100 ? '<b class="ok">100만원 이하라 기준을 충족해요 ✔</b>' : '<b class="bad">100만원을 넘어 이번 연말정산에서는 공제가 안 돼요 ✘</b> (2027년 귀속부터 300만원으로 완화 예정)')
+    + '<br><span class="pen-note">공적연금 전용 계산이에요. 다른 소득(일·임대 등)이 있으면 합쳐서 봐요. 국민연금은 2002년 이후 낸 부분만 세서 실제로는 더 적을 수 있어요 — 국민연금공단 「연금소득 원천징수영수증」의 과세 연금액으로 확인하세요. 사적연금(연금저축·퇴직연금·IRP)은 1년 1,500만원 이하면 분리과세를 선택할 수 있어 종합과세 소득금액에 합산되지 않아요.</span>';
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList?.contains('term')) { e.preventDefault(); showTip(e.target); } if (e.key === 'Escape') tip.hidden = true; });
 document.querySelectorAll('.view').forEach(v => v.addEventListener('scroll', () => { tip.hidden = true; }, { passive: true }));
@@ -1345,6 +1384,7 @@ function todoSheet(){
   return `<div class="pdfsheet">
     <h1>2026년 귀속 연말정산 — 내가 챙길 것</h1>
     <div class="meta">작성일 ${today} · 연말정산 도우미 · ${T.chips.map(esc).join(' · ')}</div>
+    ${T.smeWarn ? `<div class="sme-warn">⚠ ${esc(T.smeWarn)}</div>` : ''}
     <h2>1. 할 일 (순서대로)</h2>
     <table>${T.todo.map(([ic, t, dsc, go]) => row(strip(t), go === 'sec-docs' ? '아래 2번 표에 어디서 떼는지 정리했어요' : go === 'sec-check' ? '아래 3번에 무엇을 확인할지 정리했어요' : strip(dsc))).join('')}</table>
     <h2>2. 간소화 PDF에 없는 서류 ${T.docs.length ? T.docs.length + '가지' : ''}</h2>
@@ -1388,14 +1428,14 @@ function renderResults(){
   const kind = r => { const [cls, word] = r.type === 'income' ? ['income', '소득공제'] : r.type === 'relief' ? ['tax', '세액감면'] : ['tax', '세액공제'];
     return r.name.replace(/\s/g, '').includes(word) || r.name.includes('감면') ? '' : `<span class="tag ${cls}">${word}</span>`; };
   const oneLine = s => plain(s).split('\n')[0];
-  const smeWarn = () => '';  // 감면자 경고는 ① 칸에 한 번만 표시
+  const smeNote = r => (ans.sme === 'y' && r.id !== 'sme') ? ' <span class="smenote">중소기업 감면자는 실제 축소</span>' : '';  // 감면자 경고는 ① 배너 + 카드별 짧은 표시
   const smeBanner = ans.sme === 'y' ? '<div class="warn1" style="margin:8px 0 0">⚠ 중소기업 감면 대상이라 내 소득세가 이미 70~90% 줄어요. 그래서 <b>세액공제(월세·연금·보험·의료비 등)의 💰 금액보다 실제로는 훨씬 적게 줄거나 거의 안 줄 수 있어요.</b> 소득공제(카드·청약 등)도 줄어드는 폭이 작아져요.</div>' : '';
   const card = r => `<details class="item ${r.status}">
     <summary><span class="st ${r.status}">${r.auto ? '자동' : label[r.status]}</span>
       <span><div class="nm">${esc(r.name)} ${kind(r)}</div>
         ${r.status === 'no' ? `<div class="why1">${fmt(oneLine(r.why(ans)))}</div>`
-          : r.status === 'check' ? `${r.save ? `<div class="save">💰 ${esc(r.save(ans))}</div>` : ''}${smeWarn(r)}${r.hint ? `<div class="ck1">🔎 ${esc(r.hint(ans))}</div>` : `<div class="amt">${fmt(oneLine(r.why(ans)))}</div>`}`
-          : `${r.save ? `<div class="save">💰 ${esc(r.save(ans))}</div>` : ''}${smeWarn(r)}<div class="amt">${fmt(r.amount(ans))}</div>`}
+          : r.status === 'check' ? `${r.save ? `<div class="save">💰 ${esc(r.save(ans))}${smeNote(r)}</div>` : ''}${r.hint ? `<div class="ck1">🔎 ${esc(r.hint(ans))}</div>` : `<div class="amt">${fmt(oneLine(r.why(ans)))}</div>`}`
+          : `${r.save ? `<div class="save">💰 ${esc(r.save(ans))}${smeNote(r)}</div>` : ''}<div class="amt">${fmt(r.amount(ans))}</div>`}
       </span><span class="chev">▶</span></summary>
     <div class="body">${(() => { const w = r.why(ans); const shown = r.status === 'no' || (r.status === 'check' && !r.hint);
       const rest = shown ? plain(w).split('\n').slice(1).join('\n').trim() : w; return rest ? `<p>${fmt(rest)}</p>` : ''; })()}
@@ -1419,7 +1459,8 @@ function renderResults(){
   if (checks.length) todo.push(['🔎', `<b>확인할 것 ${checks.length}가지</b>`, checks.map(r => plain(r.name)).join(' · ') + ' — 맞으면 받고, 아니면 빼요', 'sec-check']);
   todo.push(['📤', '<b>회사에 내기</b>', '회사가 정한 날까지(보통 1~2월) · 간소화 PDF + 위 서류 + 공제신고서', 'handoff']);
   window.__todo = { todo, docs, checks: checks.map(r => ({ name: plain(r.name), hint: r.hint ? r.hint(ans) : plain(r.why(ans)).split('\n')[0] })),
-    chips, facts: HD.facts, yesN: yes.length, yesNames: yes.map(r => plain(r.name)) };
+    chips, facts: HD.facts, yesN: yes.length, yesNames: yes.map(r => plain(r.name)),
+    smeWarn: ans.sme === 'y' ? '중소기업 취업자 소득세 감면 대상은 이미 소득세가 70~90% 줄어들어 세액공제(월세·연금·보험·의료비 등)의 실제 절감액이 작거나 없을 수 있어요.' : '' };
   const todoHtml = `<section class="sec concl" id="sec-todo" aria-label="결론: 내가 챙길 것">
       <div class="concl-h">🎯 결론: 이것만 챙기세요 <span class="legend">아래 ①~⑥은 자세한 설명이에요</span></div>
       <ol class="concl-list">${todo.map(([ic, t, d, go]) => `<li><span class="cic">${ic}</span><span class="ctx"><span class="ct">${t}</span><span class="cd">${d}</span></span>${go ? `<button class="chip cgo" type="button" data-go="${go}">자세히 ›</button>` : ''}</li>`).join('')}</ol>
@@ -1491,7 +1532,7 @@ function renderResults(){
       ${secHead('⑥', '계산기 안내')}
       <a class="cta-calc" href="https://tax-tools.vercel.app/yearend" target="_blank" rel="noopener">
         <span class="cta-main">🧮 연말정산 모의계산기 →</span>
-        <span class="cta-sub">간소화 PDF를 넣고 원천징수영수증의 총급여(㉑)·이미 낸 소득세(73)만 직접 넣으면 예상 환급액을 바로 계산해 줘요</span>
+        <span class="cta-sub">원천징수영수증 PDF와 간소화 PDF를 함께 넣으면 자동으로 채워져요(안 읽히는 스캔 PDF만 직접 입력). 예상 환급액을 바로 계산해 줘요</span>
       </a>
       <div class="legend" style="margin-top:8px">⏭ 카드에 <b>2027년 귀속 예정</b>으로 표시한 내용은 이번 연말정산에 적용되지 않아요.</div>
       <div class="reset-line"><button class="btn ghost small" id="gReset">처음부터 다시 하기</button></div>

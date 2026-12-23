@@ -193,6 +193,12 @@ a.chip{text-decoration:none;display:inline-block}
 .chip.jump:hover{filter:brightness(1.1);background:var(--cover-bg)}
 .why1{font-size:13.5px;color:var(--no);margin-top:3px;line-height:1.55}
 .ck1{font-size:13px;color:var(--chk);margin-top:3px;line-height:1.55}
+.warn1{font-size:13px;color:#b45309;margin-top:3px;line-height:1.55}
+.pen{margin-top:8px;padding:8px 10px;border:1px dashed var(--line,#cbd5e1);border-radius:8px;background:#fff}
+.pen-in{width:80px;padding:4px 6px;font-size:15px;border:1px solid #cbd5e1;border-radius:6px;background:#fffbe6}
+.pen-out{margin-top:6px;line-height:1.6}.pen-out .ok{color:var(--ok)}.pen-out .bad{color:var(--no)}
+.pen-note{font-size:12px;color:var(--muted)}
+.save-note{margin:8px 0 2px;padding:9px 11px;border-radius:8px;background:#f0f7ff;font-size:13.5px;line-height:1.6}
 .auto-group{border:1px dashed var(--line);border-radius:12px;padding:2px 10px;background:var(--q-soft);margin-top:8px}
 .auto-group > summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--muted);padding:9px 2px;list-style:none}
 .auto-group > summary::-webkit-details-marker{display:none}
@@ -313,6 +319,10 @@ dialog pre{white-space:pre-wrap;font:inherit;font-size:13.5px;padding:12px 16px;
  */
 window.GUIDE = (() => {
   // ---------- 질문 ----------
+  // 연금 계산 도우미 (연금소득공제: 소득세법 제47조의2) — 공적연금 전액을 과세대상으로 본 보수적 계산
+  const PEN_HELP = '<div class="pen"><b>🧮 연금만 받으세요?</b> 한 달 연금액을 넣어 보세요 '
+    + '<input class="pen-in" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 43" data-pen> 만원/월'
+    + '<div class="pen-out" aria-live="polite">국민연금·공무원연금 같은 공적연금은 월 <b>43만원</b>(1년 516만원)까지면 기준 이하예요.</div></div>';
   const STEPS = [
     {
       title: '나에 대해', desc: '<b>2026년 12월 31일</b> 기준으로 답해 주세요. (2027년 1~2월에 하는 연말정산)',
@@ -367,6 +377,7 @@ window.GUIDE = (() => {
         </ul></details></div>`,
       questions: [
         { id: 'spouseInc', label: '배우자의 소득이 <b>100만원 이하</b>(근로소득만 있으면 총급여 <b>500만원 이하</b>)인가요?', when: a => a.married === 'y',
+          help: '배우자 원천징수영수증의 <b>㉑ 총급여</b>를 보세요. <b>육아휴직 급여·출산휴가 급여</b>(고용보험에서 받는 돈)는 비과세라 세지 않지만, <b>휴직 전에 받은 월급은 세요.</b><br>예) 1~3월 월급 합계 600만원 + 4월부터 육아휴직 → 총급여 600만원이라 <b>공제 안 돼요</b>.<br>예) 1~2월 월급 합계 450만원 + 3월부터 육아휴직 → 총급여 450만원이라 <b>공제 돼요</b>.' + PEN_HELP,
           options: [['y', '네, 소득이 없거나 기준 이하'], ['n', '아니요, 맞벌이예요'], ['u', '잘 모르겠어요']] },
         { id: 'kids', label: '20세 이하(2006.1.1. 이후 출생) 자녀(입양·손자녀 포함)는 몇 명인가요?',
           help: '<b>20세 이하</b>(2006.1.1. 이후 출생)이고 소득 <b>100만원 이하</b>(근로소득만 있으면 총급여 <b>500만원 이하</b>)면 받아요. 맞벌이면 한 명만. (2027년 귀속부터 소득금액 300만원·총급여 750만원으로 완화 예정)',
@@ -383,6 +394,7 @@ window.GUIDE = (() => {
         { id: 'parents70', label: '그분 중 70세 이상(1956.12.31. 이전 출생)이 있나요?', when: a => a.parents === 'y',
           options: [['y', '네'], ['n', '아니요']] },
         { id: 'parentsInc', label: '그분(60세 이상 부모님)의 소득이 <b>100만원 이하</b>(근로소득만 있으면 총급여 <b>500만원 이하</b>)인가요?', when: a => a.parents === 'y',
+          help: '받는 돈 전부가 아니라 <b>비용·공제를 뺀 금액(소득금액)</b>으로 따져요. <b>기초연금·유족연금</b>은 세지 않아요. 예금 이자·배당은 1년 2천만원 이하면 세지 않아요.' + PEN_HELP,
           options: [['y', '네, 소득 100만원 이하예요 (근로만 500만원 이하)'], ['n', '아니요, 소득 기준 초과예요'], ['u', '잘 모르겠어요']] },
         { id: 'siblings', label: '함께 사는 형제자매가 있나요?',
           help: '같은 주소에서 생계를 같이해야 해요(취학·요양 등 일시퇴거는 인정). 소득도 <b>100만원 이하</b>(근로소득만 있으면 총급여 <b>500만원 이하</b>)여야 해요. 20세 이하 또는 60세 이상만 기본공제 대상이고, 장애인은 나이 무관해요.',
@@ -1278,6 +1290,21 @@ document.addEventListener('click', e => {
   if (t) { e.preventDefault(); e.stopPropagation(); showTip(t); return; }
   if (!e.target.closest('#tip')) tip.hidden = true;
 }, true);
+function penCalc(m){            // 월 연금액(만원) → 연금소득금액(만원)
+  const y = m * 12;
+  const d = y <= 350 ? y : y <= 700 ? 350 + (y - 350) * 0.4 : y <= 1400 ? 490 + (y - 700) * 0.2 : Math.min(900, 630 + (y - 1400) * 0.1);
+  return { y, d, inc: Math.max(0, y - d) };
+}
+document.addEventListener('input', e => {
+  if (!e.target.matches?.('input[data-pen]')) return;
+  const out = e.target.closest('.pen').querySelector('.pen-out');
+  const m = parseFloat(e.target.value);
+  if (!(m >= 0)) { out.innerHTML = '국민연금·공무원연금 같은 공적연금은 월 <b>43만원</b>(1년 516만원)까지면 기준 이하예요.'; return; }
+  const r = penCalc(m), f = v => Math.round(v * 10) / 10;
+  out.innerHTML = `1년 ${f(r.y)}만원 − 연금소득공제 ${f(r.d)}만원 = 소득금액 <b>${f(r.inc)}만원</b> → `
+    + (r.inc <= 100 ? '<b class="ok">100만원 이하라 기준을 충족해요 ✔</b>' : '<b class="bad">100만원을 넘어 이번 연말정산에서는 공제가 안 돼요 ✘</b> (2027년분부터 기준이 300만원으로 올라요)')
+    + '<br><span class="pen-note">다른 소득(일·임대 등)이 있으면 합쳐서 봐요. 국민연금은 2002년 이후 낸 부분만 세서 실제로는 더 적을 수 있어요 — 국민연금공단 「연금소득 원천징수영수증」의 과세 연금액으로 확인하세요. 개인연금(연금저축)은 1년 1,500만원 이하면 세지 않을 수 있어요.</span>';
+});
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList?.contains('term')) { e.preventDefault(); showTip(e.target); } if (e.key === 'Escape') tip.hidden = true; });
 document.querySelectorAll('.view').forEach(v => v.addEventListener('scroll', () => { tip.hidden = true; }, { passive: true }));
 
@@ -1303,12 +1330,13 @@ function renderResults(){
   const kind = r => { const [cls, word] = r.type === 'income' ? ['income', '소득공제'] : r.type === 'relief' ? ['tax', '세액감면'] : ['tax', '세액공제'];
     return r.name.replace(/\s/g, '').includes(word) || r.name.includes('감면') ? '' : `<span class="tag ${cls}">${word}</span>`; };
   const oneLine = s => plain(s).split('\n')[0];
+  const smeWarn = r => r.type === 'tax' && r.save && ans.sme === 'y' ? '<div class="warn1">⚠ 중소기업 감면으로 내 소득세가 이미 70~90% 줄어서, 실제로는 이 금액보다 훨씬 적게 줄거나 거의 안 줄 수 있어요</div>' : '';
   const card = r => `<details class="item ${r.status}">
     <summary><span class="st ${r.status}">${r.auto ? '자동' : label[r.status]}</span>
       <span><div class="nm">${esc(r.name)} ${kind(r)}</div>
         ${r.status === 'no' ? `<div class="why1">${fmt(oneLine(r.why(ans)))}</div>`
-          : r.status === 'check' ? `${r.save ? `<div class="save">💰 ${esc(r.save(ans))}</div>` : ''}${r.hint ? `<div class="ck1">🔎 ${esc(r.hint(ans))}</div>` : `<div class="amt">${fmt(oneLine(r.why(ans)))}</div>`}`
-          : `${r.save ? `<div class="save">💰 ${esc(r.save(ans))}</div>` : ''}<div class="amt">${fmt(r.amount(ans))}</div>`}
+          : r.status === 'check' ? `${r.save ? `<div class="save">💰 ${esc(r.save(ans))}</div>` : ''}${smeWarn(r)}${r.hint ? `<div class="ck1">🔎 ${esc(r.hint(ans))}</div>` : `<div class="amt">${fmt(oneLine(r.why(ans)))}</div>`}`
+          : `${r.save ? `<div class="save">💰 ${esc(r.save(ans))}</div>` : ''}${smeWarn(r)}<div class="amt">${fmt(r.amount(ans))}</div>`}
       </span><span class="chev">▶</span></summary>
     <div class="body"><p>${fmt(r.why(ans))}</p>
       ${r.steps ? `<div class="todo"><b>📝 이렇게 하세요</b><ol>${r.steps(ans).map(s => `<li>${s}</li>`).join('')}</ol></div>` : ''}
@@ -1338,6 +1366,9 @@ function renderResults(){
       </div>
       <div class="quick-calc"><span>내가 공제받는 것·안 되는 것·확인할 것은 ②③④에 정리했어요.</span>
         <button class="chip jump" id="jumpCalc" type="button">💰 예상 환급액 확인은 ⑥ 계산기 안내에서 바로 ↓</button></div>
+      <div class="save-note">💰 금액은 <b>그 공제 하나로 줄어드는 세금</b>이에요. 다 더한 값이 돌려받는 돈은 아니에요.<br>
+        <b>돌려받는 돈 = 1년 동안 월급에서 이미 뗀 소득세 − 최종 세금(결정세액)</b><br>
+        <span class="legend">이미 뗀 소득세는 원천징수영수증 1쪽 맨 아래 <b>(73) 기납부세액</b> 칸에 있어요. 결과가 마이너스면 더 내야 해요.</span></div>
       <div class="legend" style="margin:2px 0 0">💡 세액공제는 <b>결정세액 한도</b>까지만 줄어요 — 합계가 결정세액을 넘으면 초과분은 환급되지 않아요(이월 없음). 저소득·중소기업 감면 대상은 세액공제를 받을 세금이 거의 남지 않을 수 있어요.</div>
       <div class="pchips">${chips.map(c => `<span class="pchip">${esc(c)}</span>`).join('')}</div>
       <button class="btn ghost small" id="gEdit">✏️ 답 수정하기</button>

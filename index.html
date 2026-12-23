@@ -198,6 +198,25 @@ a.chip{text-decoration:none;display:inline-block}
 .pen-in{width:80px;padding:4px 6px;font-size:15px;border:1px solid #cbd5e1;border-radius:6px;background:#fffbe6}
 .pen-out{margin-top:6px;line-height:1.6}.pen-out .ok{color:var(--ok)}.pen-out .bad{color:var(--no)}
 .pen-note{font-size:12px;color:var(--muted)}
+.concl{background:#fff8e1;border:2px solid #f5c542;border-radius:14px;padding:14px 14px 10px;margin-bottom:14px}
+.concl-h{font-size:18px;font-weight:800;margin-bottom:8px}.concl-h .legend{display:block;font-weight:400;margin-top:2px}
+.concl-list{list-style:none;margin:0;padding:0;counter-reset:c}
+.concl-list li{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid #f1e2b0}
+.concl-list li:first-child{border-top:0}
+.cic{font-size:22px;line-height:1.2;flex:none}.ctx{flex:1;display:flex;flex-direction:column;gap:2px}
+.ct{font-size:15.5px}.cd{font-size:13px;color:var(--muted);line-height:1.5}
+.cgo{flex:none;font-size:12.5px;padding:4px 9px}
+.concl-pdf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+.pdfwrap{position:fixed;left:-10000px;top:0;width:760px;background:#fff}
+.pdfsheet{width:720px;padding:6px 10px;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#111;font-size:13.5px;line-height:1.55}
+.pdfsheet h1{font-size:22px;margin:0 0 4px}.pdfsheet .meta{color:#555;font-size:12px;margin-bottom:12px;border-bottom:2px solid #f5c542;padding-bottom:8px}
+.pdfsheet h2{font-size:16px;margin:16px 0 6px;color:#1f5fbf}
+.pdfsheet table{width:100%;border-collapse:collapse}.pdfsheet td,.pdfsheet th{border:1px solid #d6dbe3;padding:6px 8px;vertical-align:top;text-align:left}
+.pdfsheet th{background:#f1f5fb;font-size:12px}.pdfsheet td.ck{width:22px;font-size:16px;text-align:center}.pdfsheet td.wh{width:34%;font-size:12.5px;color:#333}
+.pdfsheet .sub{font-size:12.5px;color:#444;margin-top:2px}.pdfsheet ul{margin:4px 0;padding-left:20px}
+.pdfsheet .yes{margin-top:14px;padding:8px 10px;background:#eef8f0;border-radius:6px;font-size:12.5px}
+.pdfsheet .foot{margin-top:10px;font-size:11px;color:#666}
+.concl-foot{font-size:13px;margin-top:6px;padding-top:8px;border-top:1px dashed #e8d18a;line-height:1.6}
 .save-note{margin:8px 0 2px;padding:9px 11px;border-radius:8px;background:#f0f7ff;font-size:13.5px;line-height:1.6}
 .auto-group{border:1px dashed var(--line);border-radius:12px;padding:2px 10px;background:var(--q-soft);margin-top:8px}
 .auto-group > summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--muted);padding:9px 2px;list-style:none}
@@ -935,9 +954,9 @@ window.GUIDE = (() => {
         '<div class="warn">🚫 <b>출력해서 스캔한 파일로 주면 안 돼요!</b><br>간소화 PDF는 회사 프로그램에 올리면 금액이 <b>자동으로 읽히는 전자문서</b>예요. 출력 후 스캔하거나 사진을 찍으면 그냥 그림이 돼서 자동 반영이 안 되고, 담당자가 하나하나 손으로 입력해야 해요(입력 실수 위험). <b>내려받은 PDF 파일 그대로</b> 전달하세요.</div>',
         '부양가족 동의가 안 됐다면 가족이 직접 내려받은 PDF를 받아서 함께 내도 돼요.',
       ], refs: [396],
-      video: { url: 'https://www.youtube.com/watch?v=1kWX39c6aZo&t=28s',
-               title: '영상으로 따라하기', sub: '2026 연말정산 총정리 · 세무법인 엑스퍼트',
-               label: '영상으로 보기: 2026 연말정산 총정리 (세무법인 엑스퍼트)' } });
+      video: { url: 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6646&cntntsId=7706',
+               title: '국세청 영상으로 따라하기', sub: '간소화 자료를 조회해 PDF로 내려받는 방법', src: '국세청 공식',
+               label: '국세청 공식 영상: 간소화 자료를 조회해 PDF로 내려받는 방법' } });
     list.push({
       when: 'PDF로 부족한 것', title: '간소화에 없는 자료 따로 챙기기',
       body: [
@@ -1310,8 +1329,47 @@ document.querySelectorAll('.view').forEach(v => v.addEventListener('scroll', () 
 
 const PLAY_ICON =`<svg class="yt" viewBox="0 0 68 48" aria-hidden="true"><rect x="1" y="1" width="66" height="46" rx="12" fill="#e62117"/><path d="M27 14v20l18-10z" fill="#fff"/></svg>`;
 const videoCard = v => `<a class="vcard" href="${esc(v.url)}" target="_blank" rel="noopener">${PLAY_ICON}
-  <span class="vtext"><span class="vtitle">${esc(v.title || '영상으로 보기')}</span><span class="vsub">${esc(v.sub || v.label)} · YouTube</span></span>
+  <span class="vtext"><span class="vtitle">${esc(v.title || '영상으로 보기')}</span><span class="vsub">${esc(v.sub || v.label)} · ${esc(v.src || 'YouTube')}</span></span>
   <span class="vgo">보기 ›</span></a>`;
+
+// ---------- 결론 체크리스트 PDF ----------
+const PDF_LIB = 'lib/html2pdf.bundle.min.js';  // html2pdf.js 0.10.2 (MIT) — 앱에 포함해 오프라인에서도 동작
+function loadPdfLib(){
+  if (window.html2pdf) return Promise.resolve();
+  return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = PDF_LIB; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+}
+function todoSheet(){
+  const T = window.__todo, d = new Date(), today = `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+  const strip = s => String(s).replace(/<[^>]+>/g, '');
+  const row = (a, b, c) => `<tr><td class="ck">☐</td><td><b>${a}</b>${b ? `<div class="sub">${b}</div>` : ''}</td>${c !== undefined ? `<td class="wh">${c}</td>` : ''}</tr>`;
+  return `<div class="pdfsheet">
+    <h1>2026년 귀속 연말정산 — 내가 챙길 것</h1>
+    <div class="meta">작성일 ${today} · 연말정산 도우미 · ${T.chips.map(esc).join(' · ')}</div>
+    <h2>1. 할 일 (순서대로)</h2>
+    <table>${T.todo.map(([ic, t, dsc, go]) => row(strip(t), go === 'sec-docs' ? '아래 2번 표에 어디서 떼는지 정리했어요' : go === 'sec-check' ? '아래 3번에 무엇을 확인할지 정리했어요' : strip(dsc))).join('')}</table>
+    <h2>2. 간소화 PDF에 없는 서류 ${T.docs.length ? T.docs.length + '가지' : ''}</h2>
+    ${T.docs.length ? `<table class="docs"><tr><th></th><th>서류 · 필요한 경우</th><th>어디서</th></tr>${T.docs.map(([ic, what, when, where]) => row(strip(what), strip(when), strip(where))).join('')}</table>`
+      : '<p>따로 챙길 서류가 없어요. 간소화 PDF만 내면 돼요.</p>'}
+    ${T.checks.length ? `<h2>3. 확인할 것 ${T.checks.length}가지 — 맞으면 받고, 아니면 빼요</h2><table>${T.checks.map(c => row(esc(c.name), esc(strip(c.hint)))).join('')}</table>` : ''}
+    ${T.facts.length ? `<h2>${T.checks.length ? 4 : 3}. 회사·세무사에게 꼭 말할 것</h2><ul>${T.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+    <div class="yes">받을 수 있는 공제 ${T.yesN}가지: ${T.yesNames.map(esc).join(', ')} — 대부분 간소화 PDF로 자동 반영돼요.</div>
+    <div class="foot">※ 2026년 귀속 현행 세법 기준 참고용 안내예요. 최종 판단은 회사 담당자·세무사·국세상담센터(126)에 확인하세요.</div>
+  </div>`;
+}
+async function downloadTodoPdf(){
+  const msg = $('#todoPdfMsg'), btn = $('#todoPdf');
+  btn.disabled = true; msg.textContent = 'PDF 만드는 중…';
+  const box = document.createElement('div'); box.className = 'pdfwrap'; box.innerHTML = todoSheet(); document.body.appendChild(box);
+  try {
+    await loadPdfLib();
+    await html2pdf().set({ margin: [10, 10, 12, 10], filename: '연말정산_내가챙길것_2026.pdf', image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'li', 'h2'] } }).from(box.firstElementChild).save();
+    msg.textContent = '내려받았어요 ✔ (다운로드 폴더를 확인하세요)';
+  } catch (e) {
+    msg.textContent = '인터넷 연결을 확인한 뒤 다시 눌러 주세요. (카톡에서 열었다면 ‘다른 브라우저로 열기’ 후 받으세요)';
+  } finally { box.remove(); btn.disabled = false; }
+}
 
 function renderResults(){
   G.STEPS.forEach(st => st.questions.forEach(q => { if (q.when && !q.when(ans)) delete ans[q.id]; }));
@@ -1325,12 +1383,13 @@ function renderResults(){
   const chips = G.profileChips(ans);
   const HD = G.handoff(ans);
   const docs = G.extraDocs(ans);
-  const prepList = G.prep(ans).filter(p => p.id !== 'handoff');
+  const prepList = G.prep(ans).filter(p => p.id !== 'handoff' && p.title !== '간소화에 없는 자료 따로 챙기기');
   const label = {yes: '받을 수 있어요', check: '확인 필요', no: '받기 어려워요'};
   const kind = r => { const [cls, word] = r.type === 'income' ? ['income', '소득공제'] : r.type === 'relief' ? ['tax', '세액감면'] : ['tax', '세액공제'];
     return r.name.replace(/\s/g, '').includes(word) || r.name.includes('감면') ? '' : `<span class="tag ${cls}">${word}</span>`; };
   const oneLine = s => plain(s).split('\n')[0];
-  const smeWarn = r => r.type === 'tax' && r.save && ans.sme === 'y' ? '<div class="warn1">⚠ 중소기업 감면으로 내 소득세가 이미 70~90% 줄어서, 실제로는 이 금액보다 훨씬 적게 줄거나 거의 안 줄 수 있어요</div>' : '';
+  const smeWarn = () => '';  // 감면자 경고는 ① 칸에 한 번만 표시
+  const smeBanner = ans.sme === 'y' ? '<div class="warn1" style="margin:8px 0 0">⚠ 중소기업 감면 대상이라 내 소득세가 이미 70~90% 줄어요. 그래서 <b>세액공제(월세·연금·보험·의료비 등)의 💰 금액보다 실제로는 훨씬 적게 줄거나 거의 안 줄 수 있어요.</b> 소득공제(카드·청약 등)도 줄어드는 폭이 작아져요.</div>' : '';
   const card = r => `<details class="item ${r.status}">
     <summary><span class="st ${r.status}">${r.auto ? '자동' : label[r.status]}</span>
       <span><div class="nm">${esc(r.name)} ${kind(r)}</div>
@@ -1338,7 +1397,8 @@ function renderResults(){
           : r.status === 'check' ? `${r.save ? `<div class="save">💰 ${esc(r.save(ans))}</div>` : ''}${smeWarn(r)}${r.hint ? `<div class="ck1">🔎 ${esc(r.hint(ans))}</div>` : `<div class="amt">${fmt(oneLine(r.why(ans)))}</div>`}`
           : `${r.save ? `<div class="save">💰 ${esc(r.save(ans))}</div>` : ''}${smeWarn(r)}<div class="amt">${fmt(r.amount(ans))}</div>`}
       </span><span class="chev">▶</span></summary>
-    <div class="body"><p>${fmt(r.why(ans))}</p>
+    <div class="body">${(() => { const w = r.why(ans); const shown = r.status === 'no' || (r.status === 'check' && !r.hint);
+      const rest = shown ? plain(w).split('\n').slice(1).join('\n').trim() : w; return rest ? `<p>${fmt(rest)}</p>` : ''; })()}
       ${r.steps ? `<div class="todo"><b>📝 이렇게 하세요</b><ol>${r.steps(ans).map(s => `<li>${s}</li>`).join('')}</ol></div>` : ''}
       ${r.docs && r.status !== 'no' ? `<div class="docs">📎 준비서류: ${fmt(r.docs)}</div>` : ''}
       ${r.next ? `<div class="nextyr">⏭ <b>2027년 귀속 예정(이번 연말정산 미적용):</b> ${fmt(r.next)}</div>` : ''}
@@ -1346,7 +1406,26 @@ function renderResults(){
         ${r.checklist ? `<button class="chip" data-act="cl" data-code="${r.checklist}">✅ 예/아니오로 자세히 판단</button>` : ''}
         ${r.refs ? `<button class="chip" data-act="page" data-p="${r.refs[0]}">📖 책자 원문 (${r.refs[0] - 18 > 0 ? '책자 ' + (r.refs[0] - 18) + '쪽' : '요약'})</button>` : ''}
         <button class="chip" data-act="find" data-name="${esc(plain(r.name))}">🔎 책자에서 더 찾아보기</button>
-      </div>${r.refs ? `<div class="booknote">📚 참고 원문 발췌는 2025년 귀속 국세청 안내서 기준이며, 질문·요건 안내는 2026년 귀속 현행 세법을 반영했습니다.</div>` : ''}</div></details>`;
+      </div></div></details>`;
+  // ---------- 결론: 내가 챙길 것 (한눈에) ----------
+  const shortDoc = w => w.replace(/\s*\(([^)]*)\)\s*/g, (m, x) => x.includes('해당') ? ` (${x}) ` : ' ').trim();
+  const needConsent = prepList.some(p => p.title.includes('자료제공 동의'));
+  const todo = [];
+  todo.push(['📥', '<b>간소화 PDF 내려받기</b>', '2027년 1월 15일부터 홈택스에서 · 비밀번호 걸지 말고 저장', 'prep']);
+  if (needConsent) todo.push(['👨‍👩‍👧', '<b>가족 자료제공 동의 받기</b>', '간소화 열리기 전에 · 가족의 병원비·카드 내역을 내 PDF에 넣으려면 필요', 'prep']);
+  todo.push(docs.length
+    ? ['📎', `<b>간소화에 없는 서류 ${docs.length}가지 챙기기</b>`, docs.map(d => shortDoc(d[1])).join(' · '), 'sec-docs']
+    : ['📎', '<b>따로 챙길 서류 없음</b>', '간소화 PDF만 내면 돼요 🎉', '']);
+  if (checks.length) todo.push(['🔎', `<b>확인할 것 ${checks.length}가지</b>`, checks.map(r => plain(r.name)).join(' · ') + ' — 맞으면 받고, 아니면 빼요', 'sec-check']);
+  todo.push(['📤', '<b>회사에 내기</b>', '회사가 정한 날까지(보통 1~2월) · 간소화 PDF + 위 서류 + 공제신고서', 'handoff']);
+  window.__todo = { todo, docs, checks: checks.map(r => ({ name: plain(r.name), hint: r.hint ? r.hint(ans) : plain(r.why(ans)).split('\n')[0] })),
+    chips, facts: HD.facts, yesN: yes.length, yesNames: yes.map(r => plain(r.name)) };
+  const todoHtml = `<section class="sec concl" id="sec-todo" aria-label="결론: 내가 챙길 것">
+      <div class="concl-h">🎯 결론: 이것만 챙기세요 <span class="legend">아래 ①~⑥은 자세한 설명이에요</span></div>
+      <ol class="concl-list">${todo.map(([ic, t, d, go]) => `<li><span class="cic">${ic}</span><span class="ctx"><span class="ct">${t}</span><span class="cd">${d}</span></span>${go ? `<button class="chip cgo" type="button" data-go="${go}">자세히 ›</button>` : ''}</li>`).join('')}</ol>
+      <div class="concl-pdf"><button class="btn" id="todoPdf" type="button">📄 체크리스트 PDF로 내려받기</button><span class="legend" id="todoPdfMsg" role="status"></span></div>
+      <div class="concl-foot">받을 수 있는 공제 <b>${yes.length}가지</b>는 대부분 간소화 PDF로 자동 반영돼요. 💰 예상 환급액은 <a href="#sec-calc" class="cgo-calc">⑥ 계산기</a>에서 확인하세요.</div>
+    </section>`;
   const secHead = (num, title, sub) => `<div class="sec-head"><span class="sec-num">${num}</span><h2>${title}</h2>${sub ? `<span class="legend">${sub}</span>` : ''}</div>`;
   const docsHtml = docs.length
     ? '<div class="dtable">' + docs.map(([ic, what, when, where]) => `<div class="drow"><div class="dic">${ic}</div><div><div class="dwhat">☐ ${what}</div><div class="dwhen">${when}</div><div class="dwhere">📍 ${where}</div></div></div>`).join('') + '</div>'
@@ -1354,9 +1433,10 @@ function renderResults(){
   const prepHtml = prepList.map((p, i) => `<details class="item prep-item"${i === 0 ? ' open' : ''}>
       <summary><span class="num">${i + 1}</span><span><div class="nm">${p.title}</div><div class="amt">${p.when}</div></span><span class="chev">▶</span></summary>
       <div class="body">${p.video ? videoCard(p.video) : ''}<ul>${p.body.filter(Boolean).map(x => `<li>${x}</li>`).join('')}</ul>
-      ${p.refs ? `<div class="chips"><button class="chip" data-act="page" data-p="${p.refs[0]}">📖 책자 원문 (책자 ${p.refs[0] - 18}쪽)</button></div><div class="booknote">📚 참고 원문 발췌는 2025년 귀속 국세청 안내서 기준이며, 질문·요건 안내는 2026년 귀속 현행 세법을 반영했습니다.</div>` : ''}</div></details>`).join('');
+      ${p.refs ? `<div class="chips"><button class="chip" data-act="page" data-p="${p.refs[0]}">📖 책자 원문 (책자 ${p.refs[0] - 18}쪽)</button></div>` : ''}</div></details>`).join('');
 
   $('#guide').innerHTML = `<div class="card res-card">
+    ${todoHtml}
     <section class="sec sec-1" id="sec-checked" aria-label="내가 체크한 조건 (기본공제·상황)">
       ${secHead('①', '내가 체크한 조건', '기본공제·상황')}
       <div class="res-counts">
@@ -1364,12 +1444,9 @@ function renderResults(){
         <span class="no">안 됨 <b>${nope.length}</b></span><span class="dot">·</span>
         <span class="chk">확인 필요 <b>${checks.length}</b></span>
       </div>
-      <div class="quick-calc"><span>내가 공제받는 것·안 되는 것·확인할 것은 ②③④에 정리했어요.</span>
-        <button class="chip jump" id="jumpCalc" type="button">💰 예상 환급액 확인은 ⑥ 계산기 안내에서 바로 ↓</button></div>
       <div class="save-note">💰 금액은 <b>그 공제 하나로 줄어드는 세금</b>이에요. 다 더한 값이 돌려받는 돈은 아니에요.<br>
         <b>돌려받는 돈 = 1년 동안 월급에서 이미 뗀 소득세 − 최종 세금(결정세액)</b><br>
-        <span class="legend">이미 뗀 소득세는 원천징수영수증 1쪽 맨 아래 <b>(73) 기납부세액</b> 칸에 있어요. 결과가 마이너스면 더 내야 해요.</span></div>
-      <div class="legend" style="margin:2px 0 0">💡 세액공제는 <b>결정세액 한도</b>까지만 줄어요 — 합계가 결정세액을 넘으면 초과분은 환급되지 않아요(이월 없음). 저소득·중소기업 감면 대상은 세액공제를 받을 세금이 거의 남지 않을 수 있어요.</div>
+        <span class="legend">이미 뗀 소득세는 원천징수영수증 1쪽 맨 아래 <b>(73) 기납부세액</b> 칸에 있어요. 결과가 마이너스면 더 내야 해요. 세액공제는 최종 세금보다 많이 받을 수 없어요(남는 건 사라져요).</span></div>${smeBanner}
       <div class="pchips">${chips.map(c => `<span class="pchip">${esc(c)}</span>`).join('')}</div>
       <button class="btn ghost small" id="gEdit">✏️ 답 수정하기</button>
     </section>
@@ -1409,6 +1486,7 @@ function renderResults(){
       </details>
     </section>
 
+    <div class="booknote" style="margin:4px 2px 10px">📚 책자 원문 발췌는 2025년 귀속 국세청 안내서 기준이며, 질문·요건 안내는 2026년 귀속 현행 세법을 반영했습니다.</div>
     <section class="sec sec-6" id="sec-calc" aria-label="계산기 안내">
       ${secHead('⑥', '계산기 안내')}
       <a class="cta-calc" href="https://tax-tools.vercel.app/yearend" target="_blank" rel="noopener">
@@ -1431,6 +1509,12 @@ function renderResults(){
     if (!ok) { try { t.focus(); t.select(); ok = document.execCommand('copy'); } catch (e) {} }
     msg.textContent = ok ? '복사됐어요 ✓' : '안 되면 메모를 길게 눌러 전체 선택해 복사해 주세요';
   };
+  const tp = $('#todoPdf'); if (tp) tp.onclick = downloadTodoPdf;
+  document.querySelectorAll('#sec-todo [data-go]').forEach(b => b.onclick = () => {
+    const el = $('#' + b.dataset.go); if (!el) return;
+    if (el.tagName === 'DETAILS') el.open = true;
+    el.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+  const cc = document.querySelector('#sec-todo .cgo-calc'); if (cc) cc.onclick = e => { e.preventDefault(); $('#sec-calc').scrollIntoView({behavior: 'smooth', block: 'start'}); };
   const jc = $('#jumpCalc'); if (jc) jc.onclick = () => $('#sec-calc').scrollIntoView({behavior: 'smooth', block: 'start'});
   addTerms($('#guide'));
   $('#gEdit').onclick = () => goStep(0);

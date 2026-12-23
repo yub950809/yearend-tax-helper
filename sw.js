@@ -1,6 +1,6 @@
 /* 연말정산 도우미 서비스 워커: 한 번 열면 인터넷 없이도 열리게 저장 */
-const CACHE = 'yth-v1';
-const SHELL = ['./', './index.html', './book.json', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'yth-v2';
+const SHELL = ['./', './index.html', './book.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './lib/html2pdf.bundle.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('yth-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
